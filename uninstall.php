@@ -31,6 +31,7 @@ $wpcomments_option_keys = array(
     'wpcomments_enable_comment_limiter',
     'wpcomments_enable_report_comments',
     'wpcomments_enable_sticky_comments',
+    'wpcomments_enable_gongan_beian',
 
     // Module settings
     'wpcomments_private_comment_options',
@@ -100,13 +101,18 @@ $wpcomments_comment_meta_keys = array(
 /**
  * Drop reports table for current blog if exists
  */
-function wpcomments_drop_reports_table_for_blog() {
-    global $wpdb;
-    $table_name = $wpdb->prefix . 'wpcomments_reports';
-    if (1 !== preg_match('/^[A-Za-z0-9_]+$/D', $table_name)) {
-        return;
+if ( ! function_exists( 'wpcomments_drop_reports_table_for_blog' ) ) {
+    function wpcomments_drop_reports_table_for_blog() {
+        global $wpdb;
+        if ( ! is_object( $wpdb ) || empty( $wpdb->prefix ) ) {
+            return;
+        }
+        $table_name = $wpdb->prefix . 'wpcomments_reports';
+        if ( 1 !== preg_match( '/^[A-Za-z0-9_]+$/D', $table_name ) ) {
+            return;
+        }
+        $wpdb->query( "DROP TABLE IF EXISTS `{$table_name}`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- explicit opt-in uninstall with a validated identifier; writes are not cached.
     }
-    $wpdb->query( "DROP TABLE IF EXISTS `{$table_name}`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- explicit opt-in uninstall with a validated identifier; writes are not cached.
 }
 
 if ( is_multisite() ) {
@@ -116,7 +122,12 @@ if ( is_multisite() ) {
     }
 
     // Iterate all sites and delete site-level options and tables
-    $wpcomments_sites = get_sites( array( 'fields' => 'ids' ) );
+    $wpcomments_sites = get_sites(
+        array(
+            'fields' => 'ids',
+            'number' => 0,
+        )
+    );
     foreach ( $wpcomments_sites as $wpcomments_site_id ) {
         switch_to_blog( (int) $wpcomments_site_id );
         foreach ( $wpcomments_option_keys as $wpcomments_key ) {
