@@ -1,13 +1,16 @@
 .wpcomments-character-counter {
-    margin-top: 0.5rem;
+    --wpcomments-limiter-space-1: 0.25rem;
+    --wpcomments-limiter-space-2: 0.5rem;
+    --wpcomments-limiter-track: #dcdcde;
+    margin-top: var(--wenpai-space-2, var(--wpcomments-limiter-space-2));
     font-size: 0.875rem;
 }
 
 .wpcomments-progress-bar {
     height: 4px;
-    margin-top: 0.25rem;
+    margin-top: var(--wenpai-space-1, var(--wpcomments-limiter-space-1));
     overflow: hidden;
-    background: #dcdcde;
+    background: var(--wenpai-track-locked, var(--wpcomments-limiter-track));
 }
 
 .wpcomments-progress-fill {

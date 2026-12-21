@@ -1,37 +1,52 @@
+.wpcomments-frequently-replies-page {
+    --wpcomments-fr-card: #ffffff;
+    --wpcomments-fr-line-strong: #c3c4c7;
+    --wpcomments-fr-line-soft: #f0f0f1;
+    --wpcomments-fr-ico-muted: #787c82;
+    --wpcomments-fr-ink-3: #646970;
+    --wpcomments-fr-bad-ink: #b32d2e;
+    --wpcomments-fr-bad: #dc3232;
+    --wpcomments-fr-space-2: 8px;
+    --wpcomments-fr-space-2-5: 10px;
+    --wpcomments-fr-space-3: 12px;
+    --wpcomments-fr-space-4: 16px;
+    --wpcomments-fr-space-5: 20px;
+}
+
 .wpcomments-frequently-replies-page .wrap {
     max-width: 1200px;
 }
 
 .wpcomments-frequently-replies-page .page-title-action {
-    margin-left: 8px;
+    margin-left: var(--wenpai-space-2, var(--wpcomments-fr-space-2));
 }
 
 .wpcomments-fr-card {
-    background: #fff;
-    border: 1px solid #c3c4c7;
+    background: var(--wenpai-card, var(--wpcomments-fr-card));
+    border: 1px solid var(--wenpai-line-strong, var(--wpcomments-fr-line-strong));
     border-radius: 4px;
-    margin-top: 16px;
-    padding: 20px;
+    margin-top: var(--wenpai-space-4, var(--wpcomments-fr-space-4));
+    padding: var(--wenpai-space-5, var(--wpcomments-fr-space-5));
 }
 
 .wpcomments-submit-wrapper {
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px solid #f0f0f1;
+    margin-top: var(--wenpai-space-4, var(--wpcomments-fr-space-4));
+    padding-top: var(--wenpai-space-4, var(--wpcomments-fr-space-4));
+    border-top: 1px solid var(--wenpai-line-soft, var(--wpcomments-fr-line-soft));
 }
 
 .wpcomments-action-buttons {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--wenpai-space-2, var(--wpcomments-fr-space-2));
 }
 
 #replies-container {
-    margin-top: 20px;
+    margin-top: var(--wenpai-space-5, var(--wpcomments-fr-space-5));
 }
 
 .postbox.reply-item {
-    margin-bottom: 20px;
+    margin-bottom: var(--wenpai-space-5, var(--wpcomments-fr-space-5));
 }
 
 .postbox .postbox-header {
@@ -40,7 +55,7 @@
 
 .postbox .postbox-header h2 {
     margin: 0;
-    padding: 8px 12px;
+    padding: var(--wenpai-space-2, var(--wpcomments-fr-space-2)) var(--wenpai-space-3, var(--wpcomments-fr-space-3));
     font-size: 14px;
     line-height: 1.4;
 }
@@ -58,9 +73,9 @@
 .postbox .handlediv .toggle-indicator:before {
     content: '\f142';
     font: 400 20px/1 dashicons;
-    color: #787c82;
+    color: var(--wenpai-ico-muted, var(--wpcomments-fr-ico-muted));
     display: inline-block;
-    padding: 8px 10px;
+    padding: var(--wenpai-space-2, var(--wpcomments-fr-space-2)) var(--wenpai-space-2-5, var(--wpcomments-fr-space-2-5));
     line-height: 1;
 }
 
@@ -83,12 +98,12 @@
 
 .postbox .form-table th {
     width: 120px;
-    padding: 15px 10px 15px 15px;
+    padding: 15px var(--wenpai-space-2-5, var(--wpcomments-fr-space-2-5)) 15px 15px;
     vertical-align: top;
 }
 
 .postbox .form-table td {
-    padding: 15px 15px 15px 10px;
+    padding: 15px 15px 15px var(--wenpai-space-2-5, var(--wpcomments-fr-space-2-5));
 }
 
 .postbox .form-table input[type="text"] {
@@ -104,7 +119,7 @@
 
 .postbox .description {
     margin-top: 5px;
-    color: #646970;
+    color: var(--wenpai-ink-3, var(--wpcomments-fr-ink-3));
     font-style: italic;
 }
 
@@ -112,7 +127,7 @@
     position: absolute;
     top: 5px;
     right: 35px;
-    color: #b32d2e;
+    color: var(--wenpai-bad-ink, var(--wpcomments-fr-bad-ink));
     text-decoration: none;
     font-size: 16px;
     width: 20px;
@@ -123,7 +138,7 @@
 }
 
 .delete-reply-btn:hover {
-    color: #dc3232;
+    color: var(--wenpai-bad, var(--wpcomments-fr-bad));
 }
 
 .delete-reply-btn .dashicons {
@@ -133,7 +148,7 @@
 }
 
 #add-reply-btn {
-    margin-top: 10px;
+    margin-top: var(--wenpai-space-2-5, var(--wpcomments-fr-space-2-5));
 }
 
 .wpcomments-frequently-replies-page .notice {
@@ -147,13 +162,13 @@
 @media (max-width: 768px) {
     .postbox .form-table th {
         width: 100px;
-        padding: 10px 5px 10px 10px;
+        padding: var(--wenpai-space-2-5, var(--wpcomments-fr-space-2-5)) 5px var(--wenpai-space-2-5, var(--wpcomments-fr-space-2-5)) var(--wenpai-space-2-5, var(--wpcomments-fr-space-2-5));
     }
-    
+
     .postbox .form-table td {
-        padding: 10px 10px 10px 5px;
+        padding: var(--wenpai-space-2-5, var(--wpcomments-fr-space-2-5)) var(--wenpai-space-2-5, var(--wpcomments-fr-space-2-5)) var(--wenpai-space-2-5, var(--wpcomments-fr-space-2-5)) 5px;
     }
-    
+
     .postbox .form-table input[type="text"],
     .postbox .form-table textarea {
         max-width: 100%;

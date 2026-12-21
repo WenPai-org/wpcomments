@@ -5,14 +5,15 @@
   --wpcomments-carb-3: #fdf5c5;
   --wpcomments-carb-4: #fdd8c5;
   --wpcomments-carb-5: #e8e8e8;
+  --wpcomments-carb-pad-x: 6px;
 }
 
 .comment-author-role-badge {
   display: inline-block;
-  padding: 3px 6px;
+  padding: 3px var(--wenpai-space-1-5, var(--wpcomments-carb-pad-x));
   margin-left: .5em;
   margin-right: .5em;
-  background: #e8e8e8;
+  background: var(--wpcomments-carb-5);
   border-radius: 2px;
   color: var(--wpcomments-carb-text-color);
   font-size: .75rem;
@@ -83,5 +84,5 @@
 .current-theme--twentytwentyfour .comment-author-role-badge,
 .current-theme--twentytwentyfive .comment-author-role-badge {
   margin-left: 0.5em;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }

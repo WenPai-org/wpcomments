@@ -1,4 +1,29 @@
 .wpcomments-modal {
+    --wpcomments-modal-backdrop: rgba(0, 0, 0, 0.7);
+    --wpcomments-modal-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    --wpcomments-modal-focus-ring: 0 0 0 1px #2271b1;
+    --wpcomments-modal-card: #ffffff;
+    --wpcomments-modal-surface-soft: #f6f7f7;
+    --wpcomments-modal-preview-bg: #f9f9f9;
+    --wpcomments-modal-bg: #f0f0f1;
+    --wpcomments-modal-line: #e1e1e1;
+    --wpcomments-modal-line-soft: #f0f0f1;
+    --wpcomments-modal-line-strong: #dcdcde;
+    --wpcomments-modal-line-hover: #8c8f94;
+    --wpcomments-modal-ink: #1d2327;
+    --wpcomments-modal-ink-2: #2c3338;
+    --wpcomments-modal-ink-3: #646970;
+    --wpcomments-modal-accent: #2271b1;
+    --wpcomments-modal-accent-hover: #135e96;
+    --wpcomments-modal-accent-soft: #e7f3ff;
+    --wpcomments-modal-on-accent: #ffffff;
+    --wpcomments-modal-space-1: 4px;
+    --wpcomments-modal-space-2: 8px;
+    --wpcomments-modal-space-3: 12px;
+    --wpcomments-modal-space-3-5: 14px;
+    --wpcomments-modal-space-4: 16px;
+    --wpcomments-modal-space-5: 20px;
+    --wpcomments-modal-space-6: 24px;
     position: fixed;
     top: 0;
     left: 0;
@@ -14,7 +39,7 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.7);
+    background: var(--wpcomments-modal-backdrop);
     backdrop-filter: blur(2px);
 }
 
@@ -24,9 +49,9 @@
     width: 90%;
     max-height: 80vh;
     margin: 5vh auto;
-    background: #fff;
+    background: var(--wenpai-card, var(--wpcomments-modal-card));
     border-radius: 8px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--wpcomments-modal-shadow);
     display: flex;
     flex-direction: column;
     animation: wpcommentsModalSlideIn 0.3s ease-out;
@@ -47,30 +72,30 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 20px 24px 16px;
-    border-bottom: 1px solid #e1e1e1;
+    padding: var(--wenpai-space-5, var(--wpcomments-modal-space-5)) var(--wenpai-space-6, var(--wpcomments-modal-space-6)) var(--wenpai-space-4, var(--wpcomments-modal-space-4));
+    border-bottom: 1px solid var(--wenpai-line, var(--wpcomments-modal-line));
 }
 
 .wpcomments-modal-header h3 {
     margin: 0;
     font-size: 18px;
-    font-weight: 600;
-    color: #1d2327;
+    font-weight: 400;
+    color: var(--wenpai-ink, var(--wpcomments-modal-ink));
 }
 
 .wpcomments-modal-close {
     background: none;
     border: none;
-    padding: 8px;
+    padding: var(--wenpai-space-2, var(--wpcomments-modal-space-2));
     cursor: pointer;
     border-radius: 4px;
-    color: #646970;
+    color: var(--wenpai-ink-3, var(--wpcomments-modal-ink-3));
     transition: all 0.2s ease;
 }
 
 .wpcomments-modal-close:hover {
-    background: #f6f7f7;
-    color: #1d2327;
+    background: var(--wenpai-surface-soft, var(--wpcomments-modal-surface-soft));
+    color: var(--wenpai-ink, var(--wpcomments-modal-ink));
 }
 
 .wpcomments-modal-close .dashicons {
@@ -81,11 +106,11 @@
 
 .wpcomments-modal-body {
     flex: 1;
-    padding: 20px 24px;
+    padding: var(--wenpai-space-5, var(--wpcomments-modal-space-5)) var(--wenpai-space-6, var(--wpcomments-modal-space-6));
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--wenpai-space-4, var(--wpcomments-modal-space-4));
 }
 
 .wpcomments-search-container {
@@ -94,8 +119,8 @@
 
 .wpcomments-search-input {
     width: 100%;
-    padding: 12px 16px 12px 44px;
-    border: 2px solid #dcdcde;
+    padding: var(--wenpai-space-3, var(--wpcomments-modal-space-3)) var(--wenpai-space-4, var(--wpcomments-modal-space-4)) var(--wenpai-space-3, var(--wpcomments-modal-space-3)) 44px;
+    border: 2px solid var(--wenpai-line-strong, var(--wpcomments-modal-line-strong));
     border-radius: 6px;
     font-size: 14px;
     transition: border-color 0.2s ease;
@@ -104,8 +129,8 @@
 
 .wpcomments-search-input:focus {
     outline: none;
-    border-color: #2271b1;
-    box-shadow: 0 0 0 1px #2271b1;
+    border-color: var(--wenpai-accent, var(--wpcomments-modal-accent));
+    box-shadow: var(--wpcomments-modal-focus-ring);
 }
 
 .wpcomments-replies-container {
@@ -118,14 +143,14 @@
 .wpcomments-replies-list {
     flex: 1;
     overflow-y: auto;
-    border: 1px solid #dcdcde;
+    border: 1px solid var(--wenpai-line-strong, var(--wpcomments-modal-line-strong));
     border-radius: 6px;
     max-height: 300px;
 }
 
 .wpcomments-reply-item {
-    padding: 16px;
-    border-bottom: 1px solid #f0f0f1;
+    padding: var(--wenpai-space-4, var(--wpcomments-modal-space-4));
+    border-bottom: 1px solid var(--wenpai-line-soft, var(--wpcomments-modal-line-soft));
     cursor: pointer;
     transition: all 0.2s ease;
     position: relative;
@@ -136,40 +161,40 @@
 }
 
 .wpcomments-reply-item:hover {
-    background: #f6f7f7;
+    background: var(--wenpai-surface-soft, var(--wpcomments-modal-surface-soft));
 }
 
 .wpcomments-reply-item.selected {
-    background: #e7f3ff;
-    border-left: 4px solid #2271b1;
+    background: var(--wenpai-accent-soft, var(--wpcomments-modal-accent-soft));
+    border-left: 4px solid var(--wenpai-accent, var(--wpcomments-modal-accent));
 }
 
 .wpcomments-reply-title {
-    font-weight: 600;
-    color: #1d2327;
-    margin-bottom: 4px;
+    font-weight: 400;
+    color: var(--wenpai-ink, var(--wpcomments-modal-ink));
+    margin-bottom: var(--wenpai-space-1, var(--wpcomments-modal-space-1));
     font-size: 14px;
 }
 
 .wpcomments-reply-preview {
-    color: #646970;
+    color: var(--wenpai-ink-3, var(--wpcomments-modal-ink-3));
     font-size: 13px;
     line-height: 1.4;
 }
 
 .wpcomments-no-results {
     text-align: center;
-    padding: 40px 20px;
-    color: #646970;
+    padding: 40px var(--wenpai-space-5, var(--wpcomments-modal-space-5));
+    color: var(--wenpai-ink-3, var(--wpcomments-modal-ink-3));
 }
 
 .wpcomments-no-results p {
-    margin: 0 0 8px;
+    margin: 0 0 var(--wenpai-space-2, var(--wpcomments-modal-space-2));
     font-size: 14px;
 }
 
 .wpcomments-no-results a {
-    color: #2271b1;
+    color: var(--wenpai-accent, var(--wpcomments-modal-accent));
     text-decoration: none;
 }
 
@@ -178,39 +203,39 @@
 }
 
 .wpcomments-preview-container {
-    border: 1px solid #dcdcde;
+    border: 1px solid var(--wenpai-line-strong, var(--wpcomments-modal-line-strong));
     border-radius: 6px;
-    padding: 16px;
-    background: #f9f9f9;
+    padding: var(--wenpai-space-4, var(--wpcomments-modal-space-4));
+    background: var(--wenpai-surface-soft, var(--wpcomments-modal-preview-bg));
 }
 
 .wpcomments-preview-container h4 {
-    margin: 0 0 12px;
+    margin: 0 0 var(--wenpai-space-3, var(--wpcomments-modal-space-3));
     font-size: 14px;
-    font-weight: 600;
-    color: #1d2327;
+    font-weight: 400;
+    color: var(--wenpai-ink, var(--wpcomments-modal-ink));
 }
 
 .wpcomments-preview-content {
     font-size: 13px;
     line-height: 1.5;
-    color: #1d2327;
+    color: var(--wenpai-ink, var(--wpcomments-modal-ink));
     max-height: 100px;
     overflow-y: auto;
 }
 
 .wpcomments-modal-footer {
-    padding: 16px 24px 20px;
-    border-top: 1px solid #e1e1e1;
+    padding: var(--wenpai-space-4, var(--wpcomments-modal-space-4)) var(--wenpai-space-6, var(--wpcomments-modal-space-6)) var(--wenpai-space-5, var(--wpcomments-modal-space-5));
+    border-top: 1px solid var(--wenpai-line, var(--wpcomments-modal-line));
     display: flex;
     justify-content: flex-end;
-    gap: 12px;
+    gap: var(--wenpai-space-3, var(--wpcomments-modal-space-3));
 }
 
 .wpcomments-modal-footer .button {
     border-radius: 4px;
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 400;
     cursor: pointer;
     transition: all 0.2s ease;
 }
@@ -221,25 +246,25 @@
 }
 
 .wpcomments-modal-footer .button-secondary {
-    background: #f6f7f7;
-    border: 1px solid #dcdcde;
-    color: #2c3338;
+    background: var(--wenpai-surface-soft, var(--wpcomments-modal-surface-soft));
+    border: 1px solid var(--wenpai-line-strong, var(--wpcomments-modal-line-strong));
+    color: var(--wenpai-ink-2, var(--wpcomments-modal-ink-2));
 }
 
 .wpcomments-modal-footer .button-secondary:hover:not(:disabled) {
-    background: #f0f0f1;
-    border-color: #8c8f94;
+    background: var(--wenpai-bg, var(--wpcomments-modal-bg));
+    border-color: var(--wenpai-line-hover, var(--wpcomments-modal-line-hover));
 }
 
 .wpcomments-modal-footer .button-primary {
-    background: #2271b1;
-    border: 1px solid #2271b1;
-    color: #fff;
+    background: var(--wenpai-accent, var(--wpcomments-modal-accent));
+    border: 1px solid var(--wenpai-accent, var(--wpcomments-modal-accent));
+    color: var(--wenpai-on-accent, var(--wpcomments-modal-on-accent));
 }
 
 .wpcomments-modal-footer .button-primary:hover:not(:disabled) {
-    background: #135e96;
-    border-color: #135e96;
+    background: var(--wenpai-accent-hover, var(--wpcomments-modal-accent-hover));
+    border-color: var(--wenpai-accent-hover, var(--wpcomments-modal-accent-hover));
 }
 
 body.wpcomments-modal-open {
@@ -253,26 +278,26 @@ body.wpcomments-modal-open {
         max-height: 90vh;
         border-radius: 12px;
     }
-    
+
     .wpcomments-modal-header,
     .wpcomments-modal-body,
     .wpcomments-modal-footer {
-        padding-left: 16px;
-        padding-right: 16px;
+        padding-left: var(--wenpai-space-4, var(--wpcomments-modal-space-4));
+        padding-right: var(--wenpai-space-4, var(--wpcomments-modal-space-4));
     }
-    
+
     .wpcomments-replies-list {
         max-height: 250px;
     }
-    
+
     .wpcomments-reply-item {
-        padding: 12px;
+        padding: var(--wenpai-space-3, var(--wpcomments-modal-space-3));
     }
-    
+
     .wpcomments-modal-footer {
         flex-direction: column-reverse;
     }
-    
+
     .wpcomments-modal-footer .button {
         width: 100%;
         justify-content: center;
@@ -287,9 +312,9 @@ body.wpcomments-modal-open {
         border-radius: 0;
         max-height: none;
     }
-    
+
     .wpcomments-search-input {
-        padding: 14px 16px 14px 44px;
+        padding: var(--wenpai-space-3-5, var(--wpcomments-modal-space-3-5)) var(--wenpai-space-4, var(--wpcomments-modal-space-4)) var(--wenpai-space-3-5, var(--wpcomments-modal-space-3-5)) 44px;
         font-size: 16px;
     }
 }
