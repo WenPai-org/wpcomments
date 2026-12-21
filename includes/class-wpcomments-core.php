@@ -104,11 +104,7 @@ class WPComments_Core {
     }
     
     public function enqueue_admin_assets() {
-        $screen = function_exists('get_current_screen') ? get_current_screen() : null;
-        if ($screen && strpos((string) $screen->id, 'wpcomments') !== false) {
-            wp_enqueue_style('wpcomments-admin', WPCOMMENTS_URL . 'assets/css/admin.css', array(), WPCOMMENTS_VERSION);
-            wp_enqueue_script('wpcomments-admin', WPCOMMENTS_URL . 'assets/js/admin.js', array('jquery'), WPCOMMENTS_VERSION, true);
-        }
+        // Admin screens enqueue their own scoped assets (Wenpai_Admin_Loader on kit pages).
     }
     
     public function register_role_badge_module(): void {

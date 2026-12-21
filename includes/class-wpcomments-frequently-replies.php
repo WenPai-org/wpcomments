@@ -108,14 +108,6 @@ class WPComments_Frequently_Replies {
     }
     
     public function enqueue_option_page_script() {
-        // 加载统一的管理界面样式
-        wp_enqueue_style(
-            'wpcomments-admin',
-            WPCOMMENTS_URL . 'assets/css/admin.css',
-            [],
-            WPCOMMENTS_VERSION
-        );
-        
         wp_enqueue_editor();
         wp_enqueue_script('postbox');
         wp_enqueue_script(
@@ -153,15 +145,18 @@ class WPComments_Frequently_Replies {
     public function render_options_page() {
         $replies = get_option($this->option_name, array());
         $i = 0;
+        $settings_back_url = class_exists(__NAMESPACE__ . '\\WPComments_Suite_Integration')
+            ? WPComments_Suite_Integration::settings_url(array('tab' => 'management'))
+            : admin_url('options-general.php?page=wpcomments-settings&tab=management');
         ?>
-        <div class="wrap wpcomments-settings wpcomments-frequently-replies-page" id="wpcomments-frequently-replies">
-            <h1><?php echo esc_html__('常用回复列表', 'wpcomments'); ?>
-                <a href="<?php echo esc_url(admin_url('options-general.php?page=wpcomments-settings&tab=features')); ?>" class="button button-secondary" style="margin-left: 10px;"><?php esc_html_e('返回设置', 'wpcomments'); ?></a>
-            </h1>
-            
-            <div class="wpcomments-card">
+        <div class="wrap wpcomments-frequently-replies-page" id="wpcomments-frequently-replies">
+            <h1 class="wp-heading-inline"><?php echo esc_html__('常用回复列表', 'wpcomments'); ?></h1>
+            <a href="<?php echo esc_url($settings_back_url); ?>" class="page-title-action"><?php esc_html_e('返回设置', 'wpcomments'); ?></a>
+            <hr class="wp-header-end">
+
+            <div class="wpcomments-fr-card">
                 <h2><?php esc_html_e('管理常用回复模板', 'wpcomments'); ?></h2>
-                <p class="wpcomments-section-desc"><?php echo esc_html__('在这里管理您的常用回复模板，可以在回复评论时快速插入预设内容。', 'wpcomments'); ?></p>
+                <p class="description"><?php echo esc_html__('在这里管理您的常用回复模板，可以在回复评论时快速插入预设内容。', 'wpcomments'); ?></p>
             
             <form id="wpcomments-frequently-replies-form" name="wpcomments-frequently-replies-form" method="post">
                 
@@ -258,7 +253,7 @@ class WPComments_Frequently_Replies {
                     </div>
                 </div>
                 
-                <div id="wpcomments-snackbar" class="notice notice-success is-dismissible" style="display: none;">
+                <div id="wpcomments-snackbar" class="notice notice-success is-dismissible" hidden>
                     <p></p>
                 </div>
                 

@@ -6,6 +6,26 @@
     margin-left: 8px;
 }
 
+.wpcomments-fr-card {
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    margin-top: 16px;
+    padding: 20px;
+}
+
+.wpcomments-submit-wrapper {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #f0f0f1;
+}
+
+.wpcomments-action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
 #replies-container {
     margin-top: 20px;
 }

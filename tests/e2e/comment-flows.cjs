@@ -15,7 +15,7 @@ const { chromium } = require('playwright');
   await Promise.all([page.waitForNavigation(), page.locator('#wp-submit').click()]);
 
   await page.goto(`${baseURL}/wp-admin/options-general.php?page=wpcomments-settings`, { waitUntil: 'networkidle' });
-  await page.getByRole('heading', { name: /WPComments 设置/ }).waitFor();
+  await page.getByRole('heading', { name: /基础设置|WPComments 设置/ }).waitFor();
 
   await page.goto(`${baseURL}/wp-admin/edit-comments.php`, { waitUntil: 'networkidle' });
   const pin = page.getByRole('link', { name: '置顶', exact: true }).first();

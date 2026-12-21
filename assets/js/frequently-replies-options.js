@@ -114,24 +114,28 @@ function wfrNewReply(index) {
 function wfrBlockForm() {
     saveOptionsBtn.disabled = true;
     addAnotherReplyBtn.disabled = true;
-    saveOptionsBtn.innerHTML = '<span class="dashicons dashicons-update-alt" style="vertical-align: middle; margin-right: 5px; animation: spin 1s linear infinite;"></span>' + wpcommentsFrequentlyRepliesOptions.i18n.saving;
+    saveOptionsBtn.textContent = wpcommentsFrequentlyRepliesOptions.i18n.saving;
 }
 
 function wfrUnblockForm() {
     saveOptionsBtn.disabled = false;
     addAnotherReplyBtn.disabled = false;
-    saveOptionsBtn.innerHTML = '<span class="dashicons dashicons-yes" style="vertical-align: middle; margin-right: 5px;"></span>' + wpcommentsFrequentlyRepliesOptions.i18n.save;
+    saveOptionsBtn.textContent = wpcommentsFrequentlyRepliesOptions.i18n.save;
 }
 
 function showSnackBar(message, type) {
     var snackbar = document.getElementById('wpcomments-snackbar');
+    if (!snackbar) {
+        return;
+    }
     var messageElement = snackbar.querySelector('p');
-    
-    messageElement.textContent = message;
+    if (messageElement) {
+        messageElement.textContent = message;
+    }
     snackbar.className = 'notice notice-' + (type === 'error' ? 'error' : 'success') + ' is-dismissible';
-    snackbar.style.display = 'block';
-    
+    snackbar.hidden = false;
+
     setTimeout(function() {
-        snackbar.style.display = 'none';
+        snackbar.hidden = true;
     }, 5000);
 }

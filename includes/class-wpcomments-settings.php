@@ -1,5 +1,4 @@
 <?php
-
 /**
  * WPComments Settings Class
  *
@@ -9,44 +8,53 @@
 
 namespace WPComments;
 
-if (! defined('ABSPATH')) {
+if (!defined('ABSPATH')) {
     exit;
 }
 
 /**
- * WPComments Settings Class
+ * WPComments Site Settings Page (wenpai-admin-ui 4.0 Shell).
  */
 class WPComments_Settings
 {
-
     /**
-     * Settings tabs.
+     * Settings tabs metadata.
      *
-     * @var array
+     * @var array<string, array{title: string, description: string, icon: string}>
      */
     private $tabs = array();
 
     /**
-     * Current tab.
-     *
-     * @var string
-     */
-
-    /**
-     * Option group.
+     * Legacy aggregate option group.
      *
      * @var string
      */
     private $option_group = 'wpcomments_settings';
 
-    // Separate option groups per tab to avoid cross-reset when saving via options.php
+    /**
+     * Per-tab option groups.
+     *
+     * @var string
+     */
     private $group_basic = 'wpcomments_settings_basic';
+
+    /**
+     * @var string
+     */
     private $group_features = 'wpcomments_settings_features';
+
+    /**
+     * @var string
+     */
     private $group_management = 'wpcomments_settings_management';
+
+    /**
+     * @var string
+     */
     private $group_notifications = 'wpcomments_settings_notifications';
 
     /**
-     * Page slug.
+     * Settings page slug.
      *
      * @var string
      */
@@ -57,27 +65,8 @@ class WPComments_Settings
      */
     public function __construct()
     {
-        // 多站点：仅当网络设置明确强制并且网络禁用评论时，才完全不加载站点设置页
-        if (is_multisite()) {
-            $network_enabled   = (bool) get_site_option('wpcomments_network_enabled', 1);
-            $network_enforce   = (bool) get_site_option('wpcomments_network_enforce', 0);
-            $allow_override    = (bool) get_site_option('wpcomments_allow_site_override', true);
-            $controlled_options = get_site_option('wpcomments_network_controlled_options', array());
-            if (!is_array($controlled_options)) {
-                $controlled_options = explode(',', (string) $controlled_options);
-            }
-
-            $network_controls_disable = ($network_enforce || !$allow_override || ($network_enabled && in_array('wpcomments_disable_comments', $controlled_options, true)));
-            if ($network_controls_disable) {
-                $network_disable_comments = (bool) get_site_option('wpcomments_disable_comments', 0);
-                if ($network_disable_comments) {
-                    return;
-                }
-            }
-        }
-
-        $site_disable_comments = get_option('wpcomments_disable_comments', 0);
-        if ($site_disable_comments) {
+        // 多站点网络强制接管时，隐藏子站点设置页，避免误操作。
+        if (is_multisite() && (bool) get_site_option('wpcomments_network_enforce', 0)) {
             return;
         }
 
@@ -89,223 +78,338 @@ class WPComments_Settings
         add_action('update_option_wpcomments_enable_role_badge', array($this, 'handle_setting_update'));
         add_action('update_option_wpcomments_enable_delete_pending', array($this, 'handle_setting_update'));
         add_action('update_option_wpcomments_enable_validation', array($this, 'handle_setting_update'));
-        // 公安备案合规辅助开关变更时，触发特性重载
         add_action('update_option_wpcomments_enable_gongan_beian', array($this, 'handle_setting_update'));
     }
 
-    private function init_tabs()
+    /**
+     * Initialize top-bar tabs.
+     *
+     * @return void
+     */
+    private function init_tabs(): void
     {
         $this->tabs = array(
-            'basic' => array(
-                'title' => '基础设置',
-                'description' => '评论系统的核心功能控制'
+            'basic'         => array(
+                'title'       => __('基础设置', 'wpcomments'),
+                'description' => __('控制站点评论开关、表单校验、私密评论与字数限制。', 'wpcomments'),
+                'icon'        => 'settings',
             ),
-            'features' => array(
-                'title' => '功能增强',
-                'description' => '评论显示和交互增强功能'
+            'features'      => array(
+                'title'       => __('功能增强', 'wpcomments'),
+                'description' => __('配置评论者角色徽章与不当评论举报规则。', 'wpcomments'),
+                'icon'        => 'sparkle',
             ),
-            'management' => array(
-                'title' => '管理工具',
-                'description' => '评论管理和审核工具'
+            'management'    => array(
+                'title'       => __('管理工具', 'wpcomments'),
+                'description' => __('按需开启常用回复、待审清理、审核信息、置顶评论与合规辅助。', 'wpcomments'),
+                'icon'        => 'tools',
             ),
             'notifications' => array(
-                'title' => '通知设置',
-                'description' => '邮件通知和订阅配置'
+                'title'       => __('通知设置', 'wpcomments'),
+                'description' => __('管理新评论管理员提醒、评论回复订阅与发件信息。', 'wpcomments'),
+                'icon'        => 'feedback',
             ),
-            'advanced' => array(
-                'title' => '高级设置',
-                'description' => '高级选项和调试功能'
-            )
+            'advanced'      => array(
+                'title'       => __('高级设置', 'wpcomments'),
+                'description' => __('查看当前运行状态与卸载数据清理策略。', 'wpcomments'),
+                'icon'        => 'equalizer',
+            ),
         );
-
     }
 
-    public function add_admin_menu()
+    /**
+     * Register admin menu via Wenpai_Admin_Menu (supports WPCY suite grouping).
+     *
+     * @return void
+     */
+    public function add_admin_menu(): void
     {
-        if (current_user_can('manage_options')) {
-            add_options_page(
-                'WPComments Settings',
-                'WPComments',
-                'manage_options',
-                $this->page_slug,
-                array($this, 'render_settings_page')
-            );
+        if (!current_user_can('manage_options')) {
+            return;
         }
+
+        $display = WPComments_Suite_Integration::display();
+
+        if (class_exists('Wenpai_Admin_Menu', false)) {
+            \Wenpai_Admin_Menu::register(
+                array(
+                    'slug'       => $this->page_slug,
+                    'label'      => $display['menu_label'],
+                    'title'      => $display['brand'],
+                    'capability' => 'manage_options',
+                    'render'     => array($this, 'render_settings_page'),
+                )
+            );
+            return;
+        }
+
+        add_options_page(
+            $display['brand'],
+            $display['menu_label'],
+            'manage_options',
+            $this->page_slug,
+            array($this, 'render_settings_page')
+        );
     }
 
-    public function register_settings()
+    /**
+     * Register WordPress Settings API options (keys preserved verbatim).
+     *
+     * @return void
+     */
+    public function register_settings(): void
     {
-        // 基础设置选项（Basic Tab）
         $settings_basic = array(
             'wpcomments_disable_comments',
             'wpcomments_enable_validation',
             'wpcomments_enable_remove_website_field',
             'wpcomments_enable_private_comments',
-            'wpcomments_enable_comment_limiter'
+            'wpcomments_enable_comment_limiter',
         );
         foreach ($settings_basic as $setting) {
-            register_setting($this->group_basic, $setting, array(
-                'type' => 'boolean',
-                'sanitize_callback' => array($this, 'sanitize_checkbox'),
-                'default' => false
-            ));
+            register_setting(
+                $this->group_basic,
+                $setting,
+                array(
+                    'type'              => 'boolean',
+                    'sanitize_callback' => array($this, 'sanitize_checkbox'),
+                    'default'           => false,
+                )
+            );
         }
-        // 复杂数组选项（Basic Tab）
-        register_setting($this->group_basic, 'wpcomments_private_comment_options', array(
-            'type' => 'array',
-            'sanitize_callback' => array($this, 'sanitize_private_comment_options'),
-            'default' => array(
-                'default_checked' => false,
-                'label_text' => __('Keep this comment private (visible to site owners only)', 'wpcomments')
-            )
-        ));
-        register_setting($this->group_basic, 'wpcomments_comment_limiter_options', array(
-            'type' => 'array',
-            'sanitize_callback' => array($this, 'sanitize_limiter_options'),
-            'default' => array(
-                'maximum_characters' => 1000,
-                'maximum_message' => __('Your comment exceeds the maximum limit allowed. Please try to reduce it.', 'wpcomments'),
-                'minimum_characters' => 20,
-                'minimum_message' => __('Your comment is below the minimum allowed limit. Please try to be more expressive.', 'wpcomments'),
-                'enable_admin_feature' => 'no'
-            )
-        ));
 
-        // 功能增强（Features Tab）
+        register_setting(
+            $this->group_basic,
+            'wpcomments_private_comment_options',
+            array(
+                'type'              => 'array',
+                'sanitize_callback' => array($this, 'sanitize_private_comment_options'),
+                'default'           => array(
+                    'default_checked' => false,
+                    'label_text'      => __('Keep this comment private (visible to site owners only)', 'wpcomments'),
+                ),
+            )
+        );
+        register_setting(
+            $this->group_basic,
+            'wpcomments_comment_limiter_options',
+            array(
+                'type'              => 'array',
+                'sanitize_callback' => array($this, 'sanitize_limiter_options'),
+                'default'           => array(
+                    'maximum_characters'   => 1000,
+                    'maximum_message'      => __('Your comment exceeds the maximum limit allowed. Please try to reduce it.', 'wpcomments'),
+                    'minimum_characters'   => 20,
+                    'minimum_message'      => __('Your comment is below the minimum allowed limit. Please try to be more expressive.', 'wpcomments'),
+                    'enable_admin_feature' => 'no',
+                ),
+            )
+        );
+
         $settings_features = array(
             'wpcomments_enable_role_badge',
-            'wpcomments_enable_report_comments'
+            'wpcomments_enable_report_comments',
         );
         foreach ($settings_features as $setting) {
-            register_setting($this->group_features, $setting, array(
-                'type' => 'boolean',
-                'sanitize_callback' => array($this, 'sanitize_checkbox'),
-                'default' => false
-            ));
+            register_setting(
+                $this->group_features,
+                $setting,
+                array(
+                    'type'              => 'boolean',
+                    'sanitize_callback' => array($this, 'sanitize_checkbox'),
+                    'default'           => false,
+                )
+            );
         }
-        register_setting($this->group_features, 'wpcomments_report_threshold', array(
-            'type' => 'integer',
-            'sanitize_callback' => 'absint',
-            'default' => 3
-        ));
-        register_setting($this->group_features, 'wpcomments_report_privacy_notice', array(
-            'type' => 'string',
-            'sanitize_callback' => 'sanitize_text_field',
-            'default' => __('举报将记录必要信息用于防刷与审核，数据保留 {days} 天。', 'wpcomments')
-        ));
-        register_setting($this->group_features, 'wpcomments_report_logged_in_only', array(
-            'type' => 'boolean',
-            'sanitize_callback' => array($this, 'sanitize_checkbox'),
-            'default' => false
-        ));
-        register_setting($this->group_features, 'wpcomments_report_min_interval', array(
-            'type' => 'integer',
-            'sanitize_callback' => 'absint',
-            'default' => 10
-        ));
-        register_setting($this->group_features, 'wpcomments_report_retention_days', array(
-            'type' => 'integer',
-            'sanitize_callback' => 'absint',
-            'default' => 90
-        ));
+        register_setting(
+            $this->group_features,
+            'wpcomments_report_threshold',
+            array(
+                'type'              => 'integer',
+                'sanitize_callback' => 'absint',
+                'default'           => 3,
+            )
+        );
+        register_setting(
+            $this->group_features,
+            'wpcomments_report_privacy_notice',
+            array(
+                'type'              => 'string',
+                'sanitize_callback' => 'sanitize_text_field',
+                'default'           => __('举报将记录必要信息用于防刷与审核，数据保留 {days} 天。', 'wpcomments'),
+            )
+        );
+        register_setting(
+            $this->group_features,
+            'wpcomments_report_logged_in_only',
+            array(
+                'type'              => 'boolean',
+                'sanitize_callback' => array($this, 'sanitize_checkbox'),
+                'default'           => false,
+            )
+        );
+        register_setting(
+            $this->group_features,
+            'wpcomments_report_min_interval',
+            array(
+                'type'              => 'integer',
+                'sanitize_callback' => 'absint',
+                'default'           => 10,
+            )
+        );
+        register_setting(
+            $this->group_features,
+            'wpcomments_report_retention_days',
+            array(
+                'type'              => 'integer',
+                'sanitize_callback' => 'absint',
+                'default'           => 90,
+            )
+        );
 
-        // 管理工具（Management Tab）
         $settings_management = array(
             'wpcomments_enable_delete_pending',
             'wpcomments_enable_frequently_replies',
             'wpcomments_enable_moderation_info',
             'wpcomments_enable_sticky_comments',
-            'wpcomments_enable_gongan_beian'
+            'wpcomments_enable_gongan_beian',
         );
         foreach ($settings_management as $setting) {
-            register_setting($this->group_management, $setting, array(
-                'type' => 'boolean',
-                'sanitize_callback' => array($this, 'sanitize_checkbox'),
-                'default' => false
-            ));
+            register_setting(
+                $this->group_management,
+                $setting,
+                array(
+                    'type'              => 'boolean',
+                    'sanitize_callback' => array($this, 'sanitize_checkbox'),
+                    'default'           => false,
+                )
+            );
         }
 
-        // 通知设置（Notifications Tab）
-        register_setting($this->group_notifications, 'wpcomments_enable_email_notification', array(
-            'type' => 'boolean',
-            'sanitize_callback' => array($this, 'sanitize_checkbox'),
-            'default' => false
-        ));
+        register_setting(
+            $this->group_notifications,
+            'wpcomments_enable_email_notification',
+            array(
+                'type'              => 'boolean',
+                'sanitize_callback' => array($this, 'sanitize_checkbox'),
+                'default'           => false,
+            )
+        );
     }
 
-    public function sanitize_checkbox($value)
+    /**
+     * Sanitize checkbox option.
+     *
+     * @param mixed $value Submitted value.
+     * @return int
+     */
+    public function sanitize_checkbox($value): int
     {
         return !empty($value) ? 1 : 0;
     }
-    
-    public function sanitize_private_comment_options($options) {
-        $sanitized = array();
-        $sanitized['default_checked'] = !empty($options['default_checked']) ? 1 : 0;
-        $sanitized['label_text'] = sanitize_text_field($options['label_text'] ?? '');
-        return $sanitized;
-    }
-    
-    public function sanitize_limiter_options($options) {
-        $sanitized = array();
-        $sanitized['maximum_characters'] = absint($options['maximum_characters'] ?? 1000);
-        $sanitized['minimum_characters'] = absint($options['minimum_characters'] ?? 20);
-        $sanitized['maximum_message'] = sanitize_text_field($options['maximum_message'] ?? '');
-        $sanitized['minimum_message'] = sanitize_text_field($options['minimum_message'] ?? '');
-        $sanitized['enable_admin_feature'] = in_array($options['enable_admin_feature'] ?? 'no', array('yes', 'no')) ? $options['enable_admin_feature'] : 'no';
-        
-        // 验证逻辑：最大值必须大于最小值
-        if ($sanitized['maximum_characters'] <= $sanitized['minimum_characters']) {
-            add_settings_error('wpcomments_settings', 'invalid_limiter_values', __('Maximum characters must be greater than minimum characters.', 'wpcomments'));
-            // 返回之前的设置
-            return get_option('wpcomments_comment_limiter_options');
-        }
-        
-        return $sanitized;
-    }
-    
+
     /**
-     * 处理表单提交
+     * Sanitize private comment options.
+     *
+     * @param mixed $options Raw options array.
+     * @return array<string, mixed>
      */
-    public function handle_form_submission() {
-        // 如果使用了 WordPress Settings API（options.php 提交），不要在此拦截，避免覆盖和提前重定向
-        if (isset($_POST['option_page']) && in_array($_POST['option_page'], [
-            $this->group_basic,
-            $this->group_features,
-            $this->group_management,
-            $this->group_notifications,
-            $this->option_group // 兼容旧分组
-        ], true)) {
+    public function sanitize_private_comment_options($options): array
+    {
+        $options = is_array($options) ? $options : array();
+        return array(
+            'default_checked' => !empty($options['default_checked']) ? 1 : 0,
+            'label_text'      => sanitize_text_field($options['label_text'] ?? ''),
+        );
+    }
+
+    /**
+     * Sanitize character limiter options.
+     *
+     * @param mixed $options Raw options array.
+     * @return array<string, mixed>
+     */
+    public function sanitize_limiter_options($options): array
+    {
+        $options   = is_array($options) ? $options : array();
+        $sanitized = array(
+            'maximum_characters'   => absint($options['maximum_characters'] ?? 1000),
+            'minimum_characters'   => absint($options['minimum_characters'] ?? 20),
+            'maximum_message'      => sanitize_text_field($options['maximum_message'] ?? ''),
+            'minimum_message'      => sanitize_text_field($options['minimum_message'] ?? ''),
+            'enable_admin_feature' => in_array($options['enable_admin_feature'] ?? 'no', array('yes', 'no'), true) ? $options['enable_admin_feature'] : 'no',
+        );
+
+        if ($sanitized['maximum_characters'] <= $sanitized['minimum_characters']) {
+            add_settings_error(
+                'wpcomments_settings',
+                'invalid_limiter_values',
+                __('最大字符数必须大于最小字符数。', 'wpcomments')
+            );
+            $prev = get_option('wpcomments_comment_limiter_options', array());
+            return is_array($prev) ? $prev : $sanitized;
+        }
+
+        return $sanitized;
+    }
+
+    /**
+     * Handle POST submissions for non-options.php tabs.
+     *
+     * @return void
+     */
+    public function handle_form_submission(): void
+    {
+        // WordPress Settings API (options.php) 提交时交由核心处理。
+        if (isset($_POST['option_page']) && in_array(
+            sanitize_key(wp_unslash((string) $_POST['option_page'])),
+            array(
+                $this->group_basic,
+                $this->group_features,
+                $this->group_management,
+                $this->group_notifications,
+                $this->option_group,
+            ),
+            true
+        )) {
             return;
         }
 
-        if (!isset($_POST['wpcomments_basic_nonce']) && !isset($_POST['wpcomments_features_nonce']) && 
-            !isset($_POST['wpcomments_management_nonce']) && !isset($_POST['wpcomments_notifications_nonce']) && 
-            !isset($_POST['wpcomments_advanced_nonce'])) {
+        if (
+            !isset($_POST['wpcomments_basic_nonce'])
+            && !isset($_POST['wpcomments_features_nonce'])
+            && !isset($_POST['wpcomments_management_nonce'])
+            && !isset($_POST['wpcomments_notifications_nonce'])
+            && !isset($_POST['wpcomments_email_nonce'])
+            && !isset($_POST['wpcomments_advanced_nonce'])
+        ) {
             return;
         }
-        
+
         if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'wpcomments'));
+            wp_die(esc_html__('您没有足够权限访问此页面。', 'wpcomments'));
         }
-        
+
         $tab = 'basic';
-        if (isset($_POST['wpcomments_basic_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['wpcomments_basic_nonce'])), 'wpcomments_basic_action')) {
+        if (isset($_POST['wpcomments_basic_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash((string) $_POST['wpcomments_basic_nonce'])), 'wpcomments_basic_action')) {
             $tab = 'basic';
-        } elseif (isset($_POST['wpcomments_features_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['wpcomments_features_nonce'])), 'wpcomments_features_action')) {
+        } elseif (isset($_POST['wpcomments_features_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash((string) $_POST['wpcomments_features_nonce'])), 'wpcomments_features_action')) {
             $tab = 'features';
-        } elseif (isset($_POST['wpcomments_management_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['wpcomments_management_nonce'])), 'wpcomments_management_nonce')) {
+        } elseif (isset($_POST['wpcomments_management_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash((string) $_POST['wpcomments_management_nonce'])), 'wpcomments_management_nonce')) {
             $tab = 'management';
-        } elseif (isset($_POST['wpcomments_notifications_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['wpcomments_notifications_nonce'])), 'wpcomments_notifications_nonce')) {
+        } elseif (isset($_POST['wpcomments_notifications_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash((string) $_POST['wpcomments_notifications_nonce'])), 'wpcomments_notifications_nonce')) {
             $tab = 'notifications';
-        } elseif (isset($_POST['wpcomments_advanced_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['wpcomments_advanced_nonce'])), 'wpcomments_advanced_nonce')) {
+        } elseif (isset($_POST['wpcomments_email_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash((string) $_POST['wpcomments_email_nonce'])), 'wpcomments_email_settings')) {
+            $tab = 'notifications';
+        } elseif (isset($_POST['wpcomments_advanced_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash((string) $_POST['wpcomments_advanced_nonce'])), 'wpcomments_advanced_nonce')) {
             $tab = 'advanced';
         } else {
-            wp_die(esc_html__('Security check failed.', 'wpcomments'));
+            wp_die(esc_html__('安全校验未通过，请刷新页面后重试。', 'wpcomments'));
         }
-        
+
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each key is sanitized inside per-tab handlers below.
         $request = wp_unslash($_POST);
 
-        // 处理不同标签页的设置
         switch ($tab) {
             case 'basic':
                 $this->save_basic_settings($request);
@@ -323,194 +427,344 @@ class WPComments_Settings
                 $this->save_advanced_settings($request);
                 break;
         }
-        
-        // 重定向到设置页面并显示成功消息
-        wp_safe_redirect(add_query_arg(array(
-            'page' => $this->page_slug,
-            'tab' => $tab,
-            'settings-updated' => 'true'
-        ), admin_url('options-general.php')));
+
+        wp_safe_redirect(
+            WPComments_Suite_Integration::settings_url(
+                array(
+                    'tab'              => $tab,
+                    'settings-updated' => 'true',
+                )
+            )
+        );
         exit;
     }
-    
-    private function save_basic_settings($request) {
-        // 基础设置
-        update_option('wpcomments_disable_comments', !empty($request['wpcomments_disable_comments']));
-        update_option('wpcomments_enable_validation', !empty($request['wpcomments_enable_validation']));
-        update_option('wpcomments_enable_remove_website_field', !empty($request['wpcomments_enable_remove_website_field']));
-        update_option('wpcomments_enable_private_comments', !empty($request['wpcomments_enable_private_comments']));
-        update_option('wpcomments_enable_comment_limiter', !empty($request['wpcomments_enable_comment_limiter']));
-        
-        // 私密评论详细设置
-        if (isset($request['wpcomments_private_comment_options']) && is_array($request['wpcomments_private_comment_options'])) {
-            $private_options = array(
-                'default_checked' => !empty($request['wpcomments_private_comment_options']['default_checked']),
-                'label_text' => sanitize_text_field($request['wpcomments_private_comment_options']['label_text'] ?? '')
-            );
-            update_option('wpcomments_private_comment_options', $private_options);
-        }
-        
-        // 字符限制详细设置
-        if (isset($request['wpcomments_comment_limiter_options']) && is_array($request['wpcomments_comment_limiter_options'])) {
-            $limiter_request = $request['wpcomments_comment_limiter_options'];
-            $limiter_options = array(
-                'minimum_characters' => absint($limiter_request['minimum_characters'] ?? 20),
-                'maximum_characters' => absint($limiter_request['maximum_characters'] ?? 1000),
-                'minimum_message' => sanitize_text_field($limiter_request['minimum_message'] ?? ''),
-                'maximum_message' => sanitize_text_field($limiter_request['maximum_message'] ?? ''),
-                'enable_admin_feature' => 'yes' === sanitize_key($limiter_request['enable_admin_feature'] ?? 'no') ? 'yes' : 'no'
-            );
-            
-            // 验证最大值必须大于最小值
-            if ($limiter_options['maximum_characters'] <= $limiter_options['minimum_characters']) {
-                add_settings_error('wpcomments_settings', 'invalid_limiter_values', __('Maximum characters must be greater than minimum characters.', 'wpcomments'));
-                return;
+
+    /**
+     * Save basic tab settings.
+     *
+     * @param array<string, mixed> $request Unslashed POST payload.
+     * @return void
+     */
+    private function save_basic_settings(array $request): void
+    {
+        $bool_keys = array(
+            'wpcomments_disable_comments',
+            'wpcomments_enable_validation',
+            'wpcomments_enable_remove_website_field',
+            'wpcomments_enable_private_comments',
+            'wpcomments_enable_comment_limiter',
+        );
+        foreach ($bool_keys as $key) {
+            if (!$this->is_option_network_locked($key)) {
+                update_option($key, !empty($request[$key]) ? 1 : 0);
             }
-            
-            update_option('wpcomments_comment_limiter_options', $limiter_options);
+        }
+
+        if (isset($request['wpcomments_private_comment_options']) && is_array($request['wpcomments_private_comment_options'])) {
+            update_option(
+                'wpcomments_private_comment_options',
+                $this->sanitize_private_comment_options($request['wpcomments_private_comment_options'])
+            );
+        }
+
+        if (isset($request['wpcomments_comment_limiter_options']) && is_array($request['wpcomments_comment_limiter_options'])) {
+            update_option(
+                'wpcomments_comment_limiter_options',
+                $this->sanitize_limiter_options($request['wpcomments_comment_limiter_options'])
+            );
         }
     }
-    
-    private function save_features_settings($request) {
-        update_option('wpcomments_enable_role_badge', !empty($request['wpcomments_enable_role_badge']));
-        update_option('wpcomments_enable_report_comments', !empty($request['wpcomments_enable_report_comments']));
-        
-        // 举报阈值设置
+
+    /**
+     * Save features tab settings.
+     *
+     * @param array<string, mixed> $request Unslashed POST payload.
+     * @return void
+     */
+    private function save_features_settings(array $request): void
+    {
+        if (!$this->is_option_network_locked('wpcomments_enable_role_badge')) {
+            update_option('wpcomments_enable_role_badge', !empty($request['wpcomments_enable_role_badge']) ? 1 : 0);
+        }
+        if (!$this->is_option_network_locked('wpcomments_enable_report_comments')) {
+            update_option('wpcomments_enable_report_comments', !empty($request['wpcomments_enable_report_comments']) ? 1 : 0);
+        }
+
         if (isset($request['wpcomments_report_threshold'])) {
             $threshold = absint($request['wpcomments_report_threshold']);
-            if ($threshold < 1) $threshold = 3;
-            update_option('wpcomments_report_threshold', $threshold);
+            update_option('wpcomments_report_threshold', $threshold < 1 ? 3 : min(50, $threshold));
         }
-        update_option('wpcomments_report_logged_in_only', !empty($request['wpcomments_report_logged_in_only']));
-        update_option('wpcomments_report_min_interval', min(1440, absint($request['wpcomments_report_min_interval'] ?? 10)));
-        update_option('wpcomments_report_retention_days', max(1, min(3650, absint($request['wpcomments_report_retention_days'] ?? 90))));
-        if (isset($request['wpcomments_report_privacy_notice'])) {
-            update_option('wpcomments_report_privacy_notice', sanitize_text_field($request['wpcomments_report_privacy_notice']));
+        if (!$this->is_option_network_locked('wpcomments_report_logged_in_only')) {
+            update_option('wpcomments_report_logged_in_only', !empty($request['wpcomments_report_logged_in_only']) ? 1 : 0);
+        }
+        if (!$this->is_option_network_locked('wpcomments_report_min_interval') && isset($request['wpcomments_report_min_interval'])) {
+            update_option('wpcomments_report_min_interval', min(1440, absint($request['wpcomments_report_min_interval'])));
+        }
+        if (!$this->is_option_network_locked('wpcomments_report_retention_days') && isset($request['wpcomments_report_retention_days'])) {
+            update_option('wpcomments_report_retention_days', max(1, min(3650, absint($request['wpcomments_report_retention_days']))));
+        }
+        if (!$this->is_option_network_locked('wpcomments_report_privacy_notice') && isset($request['wpcomments_report_privacy_notice'])) {
+            update_option('wpcomments_report_privacy_notice', sanitize_text_field((string) $request['wpcomments_report_privacy_notice']));
         }
     }
-    
-    private function save_management_settings($request) {
-        update_option('wpcomments_enable_delete_pending', !empty($request['wpcomments_enable_delete_pending']));
-        update_option('wpcomments_enable_frequently_replies', !empty($request['wpcomments_enable_frequently_replies']));
-        update_option('wpcomments_enable_moderation_info', !empty($request['wpcomments_enable_moderation_info']));
-        update_option('wpcomments_enable_sticky_comments', !empty($request['wpcomments_enable_sticky_comments']));
-        update_option('wpcomments_enable_gongan_beian', !empty($request['wpcomments_enable_gongan_beian']));
+
+    /**
+     * Save management tab settings.
+     *
+     * @param array<string, mixed> $request Unslashed POST payload.
+     * @return void
+     */
+    private function save_management_settings(array $request): void
+    {
+        $keys = array(
+            'wpcomments_enable_delete_pending',
+            'wpcomments_enable_frequently_replies',
+            'wpcomments_enable_moderation_info',
+            'wpcomments_enable_sticky_comments',
+            'wpcomments_enable_gongan_beian',
+        );
+        foreach ($keys as $key) {
+            if (!$this->is_option_network_locked($key)) {
+                update_option($key, !empty($request[$key]) ? 1 : 0);
+            }
+        }
     }
-    
-    private function save_notifications_settings($request) {
-        update_option('wpcomments_enable_email_notification', !empty($request['wpcomments_enable_email_notification']));
+
+    /**
+     * Save notifications tab settings (master switch + email notification detail options).
+     *
+     * @param array<string, mixed> $request Unslashed POST payload.
+     * @return void
+     */
+    private function save_notifications_settings(array $request): void
+    {
+        if (array_key_exists('wpcomments_enable_email_notification', $request) && !$this->is_option_network_locked('wpcomments_enable_email_notification')) {
+            update_option('wpcomments_enable_email_notification', !empty($request['wpcomments_enable_email_notification']) ? 1 : 0);
+        }
+
+        if (isset($request['wpcomments_email_nonce'])) {
+            $email_settings = array(
+                'wpcomments_email_admin_notification' => !empty($request['wpcomments_email_admin_notification']) ? 1 : 0,
+                'wpcomments_email_admin_email'        => isset($request['wpcomments_email_admin_email']) ? sanitize_email((string) $request['wpcomments_email_admin_email']) : '',
+                'wpcomments_email_default_subscribe'  => !empty($request['wpcomments_email_default_subscribe']) ? 1 : 0,
+                'wpcomments_email_gdpr_enabled'       => !empty($request['wpcomments_email_gdpr_enabled']) ? 1 : 0,
+                'wpcomments_email_privacy_url'        => isset($request['wpcomments_email_privacy_url']) ? esc_url_raw((string) $request['wpcomments_email_privacy_url']) : '',
+                'wpcomments_email_from_email'         => isset($request['wpcomments_email_from_email']) ? sanitize_email((string) $request['wpcomments_email_from_email']) : '',
+                'wpcomments_email_from_name'          => isset($request['wpcomments_email_from_name']) ? sanitize_text_field((string) $request['wpcomments_email_from_name']) : '',
+                'wpcomments_email_subject_type'       => isset($request['wpcomments_email_subject_type']) && 'custom' === sanitize_key((string) $request['wpcomments_email_subject_type']) ? 'custom' : 'default',
+                'wpcomments_email_custom_subject'     => isset($request['wpcomments_email_custom_subject']) ? sanitize_text_field((string) $request['wpcomments_email_custom_subject']) : '',
+            );
+            foreach ($email_settings as $key => $value) {
+                update_option($key, $value);
+            }
+        }
     }
-    
-    private function save_advanced_settings($request) {
+
+    /**
+     * Save advanced tab settings.
+     *
+     * @param array<string, mixed> $request Unslashed POST payload.
+     * @return void
+     */
+    private function save_advanced_settings(array $request): void
+    {
         if (is_multisite()) {
             return;
         }
-        update_option('wpcomments_delete_data_on_uninstall', !empty($request['wpcomments_delete_data_on_uninstall']));
+        update_option('wpcomments_delete_data_on_uninstall', !empty($request['wpcomments_delete_data_on_uninstall']) ? 1 : 0);
     }
 
-    public function render_settings_page()
+    /**
+     * Render settings page inside Wenpai_Admin_Shell (kit v0.15.0).
+     *
+     * @return void
+     */
+    public function render_settings_page(): void
     {
         if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'wpcomments'));
-        }
-
-        // 检查多站点网络控制
-        if (is_multisite()) {
-            $network_enabled = get_site_option('wpcomments_network_enabled', 1);
-            $network_enforce = get_site_option('wpcomments_network_enforce', 0);
-            $network_controlled_options = get_site_option('wpcomments_network_controlled_options', array());
-
-            if (!is_array($network_controlled_options)) {
-                $network_controlled_options = explode(',', $network_controlled_options);
-            }
+            wp_die(esc_html__('您没有足够权限访问此页面。', 'wpcomments'));
         }
 
         $active_tab = sanitize_key((string) filter_input(INPUT_GET, 'tab', FILTER_UNSAFE_RAW));
-        $active_tab = '' !== $active_tab ? $active_tab : 'basic';
-?>
-        <div class="wrap wpcomments-settings">
-            <h1><?php esc_html_e('WPComments 设置', 'wpcomments'); ?>
-                <span style="font-size: 13px; padding-left: 10px;"><?php /* translators: %s: plugin version. */ printf(esc_html__('版本: %s', 'wpcomments'), esc_html(WPCOMMENTS_VERSION)); ?></span>
-                <a href="https://github.com/WenPai-org/wpcomments" target="_blank" rel="noopener noreferrer" class="button button-secondary" style="margin-left: 10px;"><?php esc_html_e('文档', 'wpcomments'); ?></a>
-                <a href="https://github.com/WenPai-org/wpcomments/issues" target="_blank" rel="noopener noreferrer" class="button button-secondary"><?php esc_html_e('支持', 'wpcomments'); ?></a>
-            </h1>
+        if ('' === $active_tab || (!isset($this->tabs[$active_tab]) && 'help' !== $active_tab)) {
+            $active_tab = 'basic';
+        }
 
-            <div id="wpcomments-status" class="notice" style="display:none; margin-top: 10px;"></div>
-            <div class="wpcomments-card">
-                <div class="wpcomments-tabs-wrapper">
-                    <div class="wpcomments-sync-tabs">
-                        <?php foreach ($this->tabs as $tab_key => $tab_info): ?>
-                            <button type="button" class="wpcomments-tab <?php echo $active_tab === $tab_key ? 'active' : ''; ?>" data-tab="<?php echo esc_attr($tab_key); ?>">
-                                <?php echo esc_html($tab_info['title']); ?>
-                            </button>
-                        <?php endforeach; ?>
-                    </div>
-                </div>
+        $display    = WPComments_Suite_Integration::display();
+        $whitelabel = !empty($display['whitelabel']);
+        $kit_icon   = static function (string $name): string {
+            return class_exists('Wenpai_Admin_Icons', false) ? \Wenpai_Admin_Icons::svg($name) : '';
+        };
 
-                <?php foreach ($this->tabs as $tab_key => $tab_info): ?>
-                    <div class="wpcomments-section" id="wpcomments-section-<?php echo esc_attr($tab_key); ?>" style="<?php echo $active_tab !== $tab_key ? 'display: none;' : ''; ?>">
-                        <h2><?php echo esc_html($tab_info['title']); ?></h2>
-                        <p class="wpcomments-section-desc"><?php echo esc_html($tab_info['description']); ?></p>
+        $shell_tabs = array();
+        foreach ($this->tabs as $tab_id => $tab_info) {
+            $shell_tabs[] = array(
+                'id'        => $tab_id,
+                'label'     => $tab_info['title'],
+                'url'       => WPComments_Suite_Integration::settings_url(array('tab' => $tab_id)),
+                'icon_html' => $kit_icon($tab_info['icon']),
+            );
+        }
 
-                        <?php if (is_multisite() && $network_enabled): ?>
-                            <div class="wpcomments-network-notice">
-                                <p>
-                                    <?php
-                                    $controlled_count = 0;
-                                    $option_names = [
-                                        'wpcomments_disable_comments' => __('禁用评论功能', 'wpcomments'),
-                                        'wpcomments_enable_validation' => __('评论表单验证', 'wpcomments'),
-                                        'wpcomments_enable_remove_website_field' => __('移除网站链接字段', 'wpcomments'),
-                                        'wpcomments_enable_role_badge' => __('用户角色徽章', 'wpcomments'),
-                                        'wpcomments_enable_delete_pending' => __('删除待审核评论', 'wpcomments'),
-                                        'wpcomments_enable_frequently_replies' => __('常用回复功能', 'wpcomments'),
-'wpcomments_enable_moderation_info' => __('评论审核信息', 'wpcomments'),
-                                        'wpcomments_enable_email_notification' => __('邮件通知功能', 'wpcomments'),
-                                        'wpcomments_enable_report_comments' => __('评论举报系统', 'wpcomments'),
-                                        'wpcomments_report_logged_in_only' => __('仅登录用户可举报', 'wpcomments'),
-                                        'wpcomments_report_min_interval' => __('举报最小间隔（分钟）', 'wpcomments'),
-                                        'wpcomments_report_retention_days' => __('举报数据保留天数', 'wpcomments'),
-                                        'wpcomments_report_privacy_notice' => __('举报隐私提示', 'wpcomments'),
-                                        'wpcomments_enable_sticky_comments' => __('置顶评论功能', 'wpcomments'),
-                                        'wpcomments_enable_gongan_beian' => __('公安备案合规辅助', 'wpcomments'),
-                                    ];
+        $shell_args = array(
+            'slug'           => 'wpcomments',
+            'name'           => $display['brand'],
+            'mark_html'      => $kit_icon('feedback'),
+            'home_url'       => WPComments_Suite_Integration::settings_url(array('tab' => 'basic')),
+            'current'        => $active_tab,
+            'row_icon_style' => 'bare',
+            'tabs'           => $shell_tabs,
+            'help_url'       => WPComments_Suite_Integration::settings_url(array('tab' => 'help')),
+            'help_label'     => __('帮助', 'wpcomments'),
+            'help_icon_html' => $kit_icon('help'),
+            'new_tab_label'  => __('（在新标签页打开）', 'wpcomments'),
+        );
 
-                                    foreach ($option_names as $option => $label) {
-                                        if (in_array($option, $network_controlled_options)) {
-                                            echo '<span class="dashicons dashicons-lock"></span> ' . esc_html($label) . '<br>';
-                                            $controlled_count++;
-                                        }
-                                    }
-                                    ?>
+        if ('' !== $display['feedback_url']) {
+            $shell_args['feedback_url']       = $display['feedback_url'];
+            $shell_args['feedback_label']     = __('反馈', 'wpcomments');
+            $shell_args['feedback_icon_html'] = $kit_icon('feedback');
+        }
 
-                                    <?php if ($controlled_count > 0): ?>
-                                        <em>
-                                            <?php
-                                            /* translators: %d: number of settings controlled by the network administrator. */
-                                            /* translators: %d: number of settings controlled by the network administrator. */
-                                            $controlled_message = _n('以上 %d 项设置由网络管理员控制，您的更改将不会生效。', '以上 %d 项设置由网络管理员控制，您的更改将不会生效。', $controlled_count, 'wpcomments');
-                                            printf(esc_html($controlled_message), absint($controlled_count));
-                                            ?>
-                                        </em>
-                                    <?php endif; ?>
+        if (class_exists('Wenpai_Admin_Shell', false)) {
+            \Wenpai_Admin_Shell::open($shell_args);
+        } else {
+            echo '<div class="wenpai-app"><main class="wenpai-main wenpai-wrap">';
+        }
 
-                                    <?php if ($network_enforce): ?>
-                                        <br><strong><?php esc_html_e('注意：网络管理员已强制使用网络设置，所有更改将被忽略。', 'wpcomments'); ?></strong>
-                                    <?php endif; ?>
-                                </p>
-                            </div>
-                        <?php endif; ?>
+        $this->render_page_header($active_tab);
+        $this->render_page_notices($active_tab);
+        $this->render_tab_content($active_tab);
 
-                        <?php $this->render_tab_content($tab_key); ?>
-                    </div>
-                <?php endforeach; ?>
-
-            </div>
-        </div>
-    <?php
+        if (class_exists('Wenpai_Admin_Shell', false)) {
+            \Wenpai_Admin_Shell::close(
+                array(
+                    'version'       => $whitelabel
+                        ? $display['brand'] . ' ' . WPCOMMENTS_VERSION
+                        : $display['plugin_name'] . ' ' . WPCOMMENTS_VERSION,
+                    'doc_url'       => $display['docs_url'],
+                    'doc_label'     => __('使用文档', 'wpcomments'),
+                    'new_tab_label' => __('（在新标签页打开）', 'wpcomments'),
+                    'whitelabel'    => $whitelabel,
+                )
+            );
+        } else {
+            echo '</main></div>';
+        }
     }
 
-    private function render_tab_content($tab_key)
+    /**
+     * Render page head for active tab.
+     *
+     * @param string $active_tab Active tab slug.
+     * @return void
+     */
+    private function render_page_header(string $active_tab): void
+    {
+        if ('help' === $active_tab) {
+            $title = __('帮助与支持', 'wpcomments');
+            $lede  = '';
+            $aside = class_exists('Wenpai_Admin_UI', false)
+                ? \Wenpai_Admin_UI::button_html(
+                    array(
+                        'label'   => __('返回设置', 'wpcomments'),
+                        'href'    => WPComments_Suite_Integration::settings_url(array('tab' => 'basic')),
+                        'variant' => 'secondary',
+                    )
+                )
+                : '';
+        } else {
+            $title = $this->tabs[$active_tab]['title'] ?? __('基础设置', 'wpcomments');
+            $lede  = $this->tabs[$active_tab]['description'] ?? '';
+            $aside = '';
+        }
+
+        if (class_exists('Wenpai_Admin_Shell', false)) {
+            \Wenpai_Admin_Shell::page_head($title, $lede, $aside);
+            return;
+        }
+
+        echo '<div class="wenpai-page-head"><div><h1 class="wenpai-h1">' . esc_html($title) . '</h1>';
+        if ('' !== $lede) {
+            echo '<p class="wenpai-lede">' . esc_html($lede) . '</p>';
+        }
+        echo '</div></div>';
+    }
+
+    /**
+     * Render save notices, validation errors, disabled-comments banner, and multisite lock notice.
+     *
+     * @param string $active_tab Active tab slug.
+     * @return void
+     */
+    private function render_page_notices(string $active_tab): void
+    {
+        if (!class_exists('Wenpai_Admin_UI', false)) {
+            return;
+        }
+
+        $updated = sanitize_key((string) filter_input(INPUT_GET, 'settings-updated', FILTER_UNSAFE_RAW));
+        if ('true' === $updated || '1' === $updated) {
+            \Wenpai_Admin_UI::notice(
+                array(
+                    'level' => 'ok',
+                    'text'  => __('设置已保存。', 'wpcomments'),
+                    'fade'  => true,
+                )
+            );
+        }
+
+        if (function_exists('get_settings_errors')) {
+            foreach (get_settings_errors('wpcomments_settings') as $err) {
+                if (!empty($err['message'])) {
+                    \Wenpai_Admin_UI::notice(
+                        array(
+                            'level' => 'error' === ($err['type'] ?? '') ? 'bad' : 'info',
+                            'text'  => wp_strip_all_tags((string) $err['message']),
+                        )
+                    );
+                }
+            }
+        }
+
+        if ('help' === $active_tab) {
+            return;
+        }
+
+        $comments_disabled = (bool) WPComments_Suite_Integration::effective_setting('wpcomments_disable_comments', false);
+        if ($comments_disabled) {
+            \Wenpai_Admin_UI::notice(
+                array(
+                    'level' => 'warn',
+                    'text'  => __('当前已完全禁用本站评论系统，其余评论增强模块暂不生效。如需恢复，请在「基础设置」关闭禁用开关。', 'wpcomments'),
+                )
+            );
+        }
+
+        if (is_multisite() && (bool) get_site_option('wpcomments_network_enabled', 1)) {
+            $controlled = $this->get_network_controlled_options();
+            if (!empty($controlled)) {
+                \Wenpai_Admin_UI::notice(
+                    array(
+                        'level' => 'info',
+                        'text'  => sprintf(
+                            /* translators: %d: number of network-locked options */
+                            __('多站点网络管理员已锁定 %d 项评论配置，对应开关在当前站点为只读状态。', 'wpcomments'),
+                            count($controlled)
+                        ),
+                    )
+                );
+            }
+        }
+    }
+
+    /**
+     * Dispatch active tab renderer.
+     *
+     * @param string $tab_key Active tab id.
+     * @return void
+     */
+    private function render_tab_content(string $tab_key): void
     {
         switch ($tab_key) {
             case 'basic':
@@ -528,551 +782,898 @@ class WPComments_Settings
             case 'advanced':
                 $this->render_advanced_tab();
                 break;
+            case 'help':
+                $this->render_help_tab();
+                break;
         }
     }
 
-    private function render_basic_tab()
-    {
-        // 检查网络控制状态
-        $network_disabled = '';
-        if (is_multisite()) {
-            $network_enabled = get_site_option('wpcomments_network_enabled', 1);
-            $network_enforce = get_site_option('wpcomments_network_enforce', 0);
-            $network_controlled_options = get_site_option('wpcomments_network_controlled_options', array());
+    /**
+     * Render a toggle row using Wenpai_Admin_UI::row() + Wenpai_Admin_Settings::switch_html().
+     *
+     * @param string $option_name Option key.
+     * @param string $title       Row title.
+     * @param string $tip         On-demand tooltip explanation (D-51).
+     * @param string $icon        Kit icon name.
+     * @param string $desc        Optional permanent description (only for warnings/locks/links).
+     * @param string $extra_html  Optional extra action HTML beside the switch.
+     * @return void
+     */
+    private function render_toggle_row(
+        string $option_name,
+        string $title,
+        string $tip = '',
+        string $icon = 'settings',
+        string $desc = '',
+        string $extra_html = ''
+    ): void {
+        $locked  = $this->is_option_network_locked($option_name);
+        $checked = (bool) WPComments_Suite_Integration::effective_setting($option_name, get_option($option_name, false));
 
-            if (!is_array($network_controlled_options)) {
-                $network_controlled_options = explode(',', $network_controlled_options);
-            }
-
-            if ($network_enforce || ($network_enabled && in_array('wpcomments_disable_comments', $network_controlled_options))) {
-                $network_disabled = 'disabled';
-            }
+        if ($locked) {
+            $lock_note = __('由多站点网络管理员统一控制', 'wpcomments');
+            $desc      = '' !== $desc ? $desc . ' · ' . $lock_note : $lock_note;
         }
 
-    ?>
-        <form method="post" action="options.php" id="wpcomments-basic-form">
-            <?php settings_fields($this->group_basic); ?>
-            <?php wp_referer_field(); ?>
-            <table class="form-table">
-                <tr>
-                    <th><?php esc_html_e('评论系统状态', 'wpcomments'); ?></th>
-                    <td>
-                        <label class="wpcomments-switch">
-                            <input type="hidden" name="wpcomments_disable_comments" value="0">
-                            <input type="checkbox" name="wpcomments_disable_comments" value="1" <?php checked(get_option('wpcomments_disable_comments', false)); ?> <?php echo esc_attr($network_disabled); ?>>
-                            <span class="wpcomments-slider"></span>
-                            <span class="wpcomments-switch-label"><?php esc_html_e('完全禁用评论功能', 'wpcomments'); ?></span>
-                        </label>
-                        <p class="description"><?php esc_html_e('启用后将完全禁用WordPress的评论系统，包括前台显示和后台管理。', 'wpcomments'); ?></p>
-                    </td>
-                </tr>
+        $control_html = $extra_html . WPComments_Suite_Integration::switch_html(
+            array(
+                'id'       => 'wpcomments-' . sanitize_key($option_name),
+                'name'     => $option_name,
+                'checked'  => $checked,
+                'disabled' => $locked,
+            )
+        );
 
-                <?php $this->render_checkbox_field(array('option_name' => 'wpcomments_enable_validation')); ?>
-                <?php $this->render_checkbox_field(array('option_name' => 'wpcomments_enable_remove_website_field')); ?>
-                <?php $this->render_checkbox_field(array('option_name' => 'wpcomments_enable_private_comments')); ?>
-                <?php $this->render_checkbox_field(array('option_name' => 'wpcomments_enable_comment_limiter')); ?>
-            </table>
-            
-            <?php $effective_private_enabled = class_exists('WPComments\\WPComments_Network_Settings') 
-                ? \WPComments\WPComments_Network_Settings::get_effective_setting('wpcomments_enable_private_comments', get_option('wpcomments_enable_private_comments', false))
-                : get_option('wpcomments_enable_private_comments', false);
-            if ($effective_private_enabled): ?>
-            <div class="wpcomments-stats-card">
-                <h3><?php esc_html_e('私密评论设置', 'wpcomments'); ?></h3>
-                <?php $private_options = get_option('wpcomments_private_comment_options', array()); ?>
-                <table class="form-table">
-                    <tr>
-                        <th><?php esc_html_e('默认选中', 'wpcomments'); ?></th>
-                        <td>
-                            <label class="wpcomments-switch">
-                                <input type="checkbox" name="wpcomments_private_comment_options[default_checked]" value="1" <?php checked(!empty($private_options['default_checked'])); ?>>
-                                <span class="wpcomments-slider"></span>
-                                <span class="wpcomments-switch-label"><?php esc_html_e('默认勾选私密评论选项', 'wpcomments'); ?></span>
-                            </label>
-                            <p class="description"><?php esc_html_e('启用后，评论表单中的私密评论复选框将默认被选中。', 'wpcomments'); ?></p>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th><?php esc_html_e('标签文字', 'wpcomments'); ?></th>
-                        <td>
-                            <input type="text" name="wpcomments_private_comment_options[label_text]" value="<?php echo esc_attr($private_options['label_text'] ?? __('Keep this comment private (visible to site owners only)', 'wpcomments')); ?>" class="regular-text">
-                            <p class="description"><?php esc_html_e('私密评论复选框旁显示的文字。', 'wpcomments'); ?></p>
-                        </td>
-                    </tr>
-                </table>
-            </div>
-            <?php endif; ?>
-            
-            <?php $effective_limiter_enabled = class_exists('WPComments\\WPComments_Network_Settings') 
-                ? \WPComments\WPComments_Network_Settings::get_effective_setting('wpcomments_enable_comment_limiter', get_option('wpcomments_enable_comment_limiter', false))
-                : get_option('wpcomments_enable_comment_limiter', false);
-            if ($effective_limiter_enabled): ?>
-            <div class="wpcomments-stats-card">
-                <h3><?php esc_html_e('评论字符限制设置', 'wpcomments'); ?></h3>
-                <?php $limiter_options = get_option('wpcomments_comment_limiter_options', array()); ?>
-                <table class="form-table">
-                    <tr>
-                        <th><?php esc_html_e('最小字符数', 'wpcomments'); ?></th>
-                        <td>
-                            <input type="number" name="wpcomments_comment_limiter_options[minimum_characters]" value="<?php echo esc_attr($limiter_options['minimum_characters'] ?? 20); ?>" min="1" max="500" class="small-text">
-                            <p class="description"><?php esc_html_e('评论最少需要多少个字符。', 'wpcomments'); ?></p>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th><?php esc_html_e('最大字符数', 'wpcomments'); ?></th>
-                        <td>
-                            <input type="number" name="wpcomments_comment_limiter_options[maximum_characters]" value="<?php echo esc_attr($limiter_options['maximum_characters'] ?? 1000); ?>" min="50" max="5000" class="small-text">
-                            <p class="description"><?php esc_html_e('评论最多允许多少个字符。', 'wpcomments'); ?></p>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th><?php esc_html_e('最小字符错误消息', 'wpcomments'); ?></th>
-                        <td>
-                            <input type="text" name="wpcomments_comment_limiter_options[minimum_message]" value="<?php echo esc_attr($limiter_options['minimum_message'] ?? __('Your comment is below the minimum allowed limit. Please try to be more expressive.', 'wpcomments')); ?>" class="regular-text">
-                        </td>
-                    </tr>
-                    <tr>
-                        <th><?php esc_html_e('最大字符错误消息', 'wpcomments'); ?></th>
-                        <td>
-                            <input type="text" name="wpcomments_comment_limiter_options[maximum_message]" value="<?php echo esc_attr($limiter_options['maximum_message'] ?? __('Your comment exceeds the maximum limit allowed. Please try to reduce it.', 'wpcomments')); ?>" class="regular-text">
-                        </td>
-                    </tr>
-                    <tr>
-                        <th><?php esc_html_e('管理员豁免', 'wpcomments'); ?></th>
-                        <td>
-                            <label class="wpcomments-switch">
-                                <input type="checkbox" name="wpcomments_comment_limiter_options[enable_admin_feature]" value="yes" <?php checked($limiter_options['enable_admin_feature'] ?? 'no', 'yes'); ?>>
-                                <span class="wpcomments-slider"></span>
-                                <span class="wpcomments-switch-label"><?php esc_html_e('管理员不受字符限制', 'wpcomments'); ?></span>
-                            </label>
-                            <p class="description"><?php esc_html_e('启用后，管理员发表评论时不受字符数限制。', 'wpcomments'); ?></p>
-                        </td>
-                    </tr>
-                </table>
-            </div>
-            <?php endif; ?>
-            
-            <div class="wpcomments-submit-wrapper">
-                <?php wp_nonce_field('wpcomments_basic_action', 'wpcomments_basic_nonce'); ?>
-                <button type="submit" class="button button-primary"><?php esc_html_e('保存设置', 'wpcomments'); ?></button>
-            </div>
-        </form>
-    <?php
-    }
-
-    public function render_checkbox_field($args)
-    {
-        $option_name = $args['option_name'];
-        $value = get_option($option_name, false);
-
-        // 检查多站点网络控制
-        $disabled = '';
-        if (is_multisite()) {
-            $network_enabled = get_site_option('wpcomments_network_enabled', 1);
-            $network_enforce = get_site_option('wpcomments_network_enforce', 0);
-            $network_controlled_options = get_site_option('wpcomments_network_controlled_options', array());
-
-            if (!is_array($network_controlled_options)) {
-                $network_controlled_options = explode(',', $network_controlled_options);
+        if (class_exists('Wenpai_Admin_UI', false)) {
+            $row_args = array(
+                'icon'         => $icon,
+                'title'        => $title,
+                'control_html' => $control_html,
+            );
+            if ('' !== $tip) {
+                $row_args['tip'] = $tip;
             }
-
-            // 如果网络强制模式或该选项被网络控制，则禁用
-            if ($network_enforce || ($network_enabled && in_array($option_name, $network_controlled_options))) {
-                $disabled = 'disabled';
-                // 如果被网络控制，使用网络设置的值
-                if (in_array($option_name, $network_controlled_options)) {
-                    $network_value = get_site_option($option_name, $value);
-                    $value = $network_value;
-                }
+            if ('' !== $desc) {
+                $row_args['desc'] = $desc;
             }
-        }
-    ?>
-        <tr>
-            <th><?php
-                switch ($option_name) {
-                    case 'wpcomments_disable_comments':
-                        echo '禁用评论功能';
-                        break;
-                    case 'wpcomments_enable_role_badge':
-                        echo '启用角色徽章';
-                        break;
-                    case 'wpcomments_enable_delete_pending':
-                        echo '自动删除待审核评论';
-                        break;
-                    case 'wpcomments_enable_remove_website_field':
-                        echo '移除网站链接字段';
-                        break;
-                    case 'wpcomments_enable_frequently_replies':
-                        echo '启用常用回复功能';
-                        break;
-                    case 'wpcomments_enable_validation':
-                        echo '启用评论表单验证';
-                        break;
-                    case 'wpcomments_enable_moderation_info':
-                        echo '启用评论审核信息';
-                        break;
-                    case 'wpcomments_enable_email_notification':
-                        echo '启用邮件通知功能';
-                        break;
-                    case 'wpcomments_enable_private_comments':
-                        echo '启用私密评论';
-                        break;
-                    case 'wpcomments_enable_comment_limiter':
-                        echo '启用评论字符限制';
-                        break;
-                    case 'wpcomments_enable_report_comments':
-                        echo '启用评论举报系统';
-                        break;
-                    case 'wpcomments_enable_sticky_comments':
-                        echo '启用置顶评论功能';
-                        break;
-                    case 'wpcomments_enable_gongan_beian':
-                        echo '启用公安备案合规辅助';
-                        break;
-                }
-                ?></th>
-            <td>
-                <label class="wpcomments-switch">
-                    <input type="hidden" name="<?php echo esc_attr($option_name); ?>" value="0" />
-                    <input type="checkbox" name="<?php echo esc_attr($option_name); ?>" value="1" <?php checked($value); ?> <?php echo esc_attr($disabled); ?>>
-                    <span class="wpcomments-slider"></span>
-                    <span class="wpcomments-switch-label"><?php
-                                                            switch ($option_name) {
-                                                                case 'wpcomments_enable_role_badge':
-                                                                    echo '在评论中显示用户角色徽章';
-                                                                    break;
-                                                                case 'wpcomments_enable_delete_pending':
-                                                                    echo '自动删除待审核评论';
-                                                                    break;
-                                                                case 'wpcomments_enable_remove_website_field':
-                                                                    echo '移除评论表单中的网站链接字段';
-                                                                    break;
-                                                                case 'wpcomments_enable_frequently_replies':
-                                                                    echo '启用常用回复功能';
-                                                                    break;
-                                                                case 'wpcomments_enable_validation':
-                                                                    echo '启用评论表单验证';
-                                                                    break;
-                                                                case 'wpcomments_enable_moderation_info':
-                                                                    echo '启用评论审核信息';
-                                                                    break;
-                                                                case 'wpcomments_enable_private_comments':
-                                                                    echo '允许用户提交私密评论';
-                                                                    break;
-                                                                case 'wpcomments_enable_comment_limiter':
-                                                                    echo '限制评论字符数量';
-                                                                    break;
-                                                                case 'wpcomments_enable_report_comments':
-                                                                    echo '允许用户举报不当评论';
-                                                                    break;
-                                                                case 'wpcomments_enable_sticky_comments':
-                                                                    echo '允许管理员置顶重要评论';
-                                                                    break;
-                                                                case 'wpcomments_enable_gongan_beian':
-                                                                    echo '在后台评论列表中显示 IP、端口与精确时间，并在插入评论时记录端口（合规辅助）。';
-                                                                    break;
-                                                            }
-                                                            ?></span>
-                </label>
-                <p class="description"><?php
-                                        switch ($option_name) {
-                                            case 'wpcomments_enable_role_badge':
-                                                echo '在评论作者名称旁显示其用户角色（如管理员、编辑等）。';
-                                                break;
-                                            case 'wpcomments_enable_delete_pending':
-                                                echo '自动删除超过指定时间的待审核评论。';
-                                                break;
-                                            case 'wpcomments_enable_remove_website_field':
-                                                echo '隐藏评论表单中的网站URL输入框。';
-                                                break;
-                                            case 'wpcomments_enable_frequently_replies':
-                                                echo '启用后，您可以创建和管理常用回复模板，在回复评论时快速插入预设内容。';
-                                                break;
-                                            case 'wpcomments_enable_validation':
-                                                echo '启用前端评论表单验证，包括必填字段检查、邮箱格式验证等，并阻止包含活跃链接的评论。';
-                                                break;
-                                            case 'wpcomments_enable_moderation_info':
-                                                echo '在评论管理页面显示评论的修订历史信息，包括最后修改时间和编辑者信息。';
-                                                break;
-                                            case 'wpcomments_enable_private_comments':
-                                                echo '启用后，用户可以选择将评论设为私密，只有网站管理员可以查看。私密评论不会公开显示。';
-                                                break;
-                                            case 'wpcomments_enable_comment_limiter':
-                                                echo '限制评论的最小和最大字符数，防止过短或过长的评论，提高评论质量。';
-                                                break;
-                                            case 'wpcomments_enable_report_comments':
-                                                echo '允许用户举报不当评论，当举报次数达到阈值时，评论将自动转为待审核状态。';
-                                                break;
-                                            case 'wpcomments_enable_sticky_comments':
-                                                echo '启用后，管理员可以将重要评论置顶显示，置顶评论将始终显示在评论列表的顶部。';
-                                                break;
-                                            case 'wpcomments_enable_gongan_beian':
-                                                echo '启用后，将在后台评论列表中显示评论的来源IP、端口与精确时间，并在插入评论时记录端口信息，以满足公安备案相关合规要求（具体以当地监管要求为准）。';
-                                                break;
-                                        }
-                                        ?></p>
-            </td>
-        </tr>
-    <?php
-    }
-
-    private function render_features_tab()
-    {
-    ?>
-        <form method="post" action="" id="wpcomments-features-form">
-            <?php wp_nonce_field('wpcomments_features_action', 'wpcomments_features_nonce'); ?>
-            <table class="form-table">
-                <?php
-                $this->render_checkbox_field(array('option_name' => 'wpcomments_enable_role_badge'));
-                $this->render_checkbox_field(array('option_name' => 'wpcomments_enable_report_comments'));
-                ?>
-            </table>
-            
-            <?php 
-            $effective_report_enabled = class_exists('WPComments\\WPComments_Network_Settings') 
-                ? \WPComments\WPComments_Network_Settings::get_effective_setting('wpcomments_enable_report_comments', get_option('wpcomments_enable_report_comments', false))
-                : get_option('wpcomments_enable_report_comments', false);
-            if ($effective_report_enabled): 
-                // 计算网络控制状态
-                $network_enabled = is_multisite() ? (bool) get_site_option('wpcomments_network_enabled', 1) : false;
-                $network_enforce = is_multisite() ? (bool) get_site_option('wpcomments_network_enforce', 0) : false;
-                $network_controlled_options = is_multisite() ? get_site_option('wpcomments_network_controlled_options', array()) : array();
-                if (!is_array($network_controlled_options)) {
-                    $network_controlled_options = explode(',', (string) $network_controlled_options);
-                }
-                $disabled_logged_in    = ($network_enforce || ($network_enabled && in_array('wpcomments_report_logged_in_only', $network_controlled_options, true))) ? 'disabled' : '';
-                $disabled_min_interval = ($network_enforce || ($network_enabled && in_array('wpcomments_report_min_interval', $network_controlled_options, true))) ? 'disabled' : '';
-                $disabled_retention    = ($network_enforce || ($network_enabled && in_array('wpcomments_report_retention_days', $network_controlled_options, true))) ? 'disabled' : '';
-                $disabled_privacy      = ($network_enforce || ($network_enabled && in_array('wpcomments_report_privacy_notice', $network_controlled_options, true))) ? 'disabled' : '';
-
-                $val_privacy = class_exists('WPComments\\WPComments_Network_Settings') 
-                    ? \WPComments\WPComments_Network_Settings::get_effective_setting('wpcomments_report_privacy_notice', get_option('wpcomments_report_privacy_notice', __('举报将记录必要信息用于防刷与审核，数据保留 {days} 天。', 'wpcomments')))
-                    : get_option('wpcomments_report_privacy_notice', __('举报将记录必要信息用于防刷与审核，数据保留 {days} 天。', 'wpcomments'));
-                $val_logged_in = class_exists('WPComments\\WPComments_Network_Settings') 
-                    ? (bool) \WPComments\WPComments_Network_Settings::get_effective_setting('wpcomments_report_logged_in_only', get_option('wpcomments_report_logged_in_only', 0))
-                    : (bool) get_option('wpcomments_report_logged_in_only', 0);
-                $val_min_interval = class_exists('WPComments\\WPComments_Network_Settings') 
-                    ? (int) \WPComments\WPComments_Network_Settings::get_effective_setting('wpcomments_report_min_interval', get_option('wpcomments_report_min_interval', 10))
-                    : (int) get_option('wpcomments_report_min_interval', 10);
-                $val_retention = class_exists('WPComments\\WPComments_Network_Settings') 
-                    ? (int) \WPComments\WPComments_Network_Settings::get_effective_setting('wpcomments_report_retention_days', get_option('wpcomments_report_retention_days', 90))
-                    : (int) get_option('wpcomments_report_retention_days', 90);
-            ?>
-            <div class="wpcomments-stats-card">
-                <h3><?php esc_html_e('举报系统设置', 'wpcomments'); ?></h3>
-                <table class="form-table">
-                    <tr>
-                        <th><?php esc_html_e('举报阈值', 'wpcomments'); ?></th>
-                        <td>
-                            <input type="number" name="wpcomments_report_threshold" value="<?php echo esc_attr(get_option('wpcomments_report_threshold', 3)); ?>" min="1" max="10" class="small-text">
-                            <p class="description"><?php esc_html_e('评论被举报多少次后自动转为待审核状态', 'wpcomments'); ?></p>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th><?php esc_html_e('举报隐私提示', 'wpcomments'); ?></th>
-                        <td>
-                            <input type="text" name="wpcomments_report_privacy_notice" value="<?php echo esc_attr($val_privacy); ?>" class="regular-text" <?php echo esc_attr($disabled_privacy); ?> />
-                            <p class="description"><?php esc_html_e('用于“举报”按钮的悬浮提示与无障碍描述。支持 {days} 占位符，将被替换为保留天数。', 'wpcomments'); ?></p>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th><?php esc_html_e('仅登录用户可举报', 'wpcomments'); ?></th>
-                        <td>
-                            <label class="wpcomments-switch">
-                                <?php if (empty($disabled_logged_in)) : ?>
-                                    <input type="hidden" name="wpcomments_report_logged_in_only" value="0">
-                                <?php endif; ?>
-                                <input type="checkbox" name="wpcomments_report_logged_in_only" value="1" <?php checked($val_logged_in); ?> <?php echo esc_attr($disabled_logged_in); ?>>
-                                <span class="wpcomments-slider"></span>
-                                <span class="wpcomments-switch-label"><?php esc_html_e('启用后，仅登录用户可发起举报', 'wpcomments'); ?></span>
-                            </label>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th><?php esc_html_e('最小举报间隔（分钟）', 'wpcomments'); ?></th>
-                        <td>
-                            <input type="number" name="wpcomments_report_min_interval" value="<?php echo esc_attr((string) $val_min_interval); ?>" min="1" max="1440" class="small-text" <?php echo esc_attr($disabled_min_interval); ?>>
-                            <p class="description"><?php esc_html_e('同一主体（登录用户或来源IP）针对同一评论的最小间隔，默认 10 分钟。', 'wpcomments'); ?></p>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th><?php esc_html_e('举报数据保留天数', 'wpcomments'); ?></th>
-                        <td>
-                            <input type="number" name="wpcomments_report_retention_days" value="<?php echo esc_attr((string) $val_retention); ?>" min="1" max="3650" class="small-text" <?php echo esc_attr($disabled_retention); ?>>
-                            <p class="description"><?php esc_html_e('超过该天数的举报记录将自动清理（每日）。', 'wpcomments'); ?></p>
-                        </td>
-                    </tr>
-                </table>
-            </div>
-            <?php endif; ?>
-            <div class="wpcomments-submit-wrapper">
-                <?php // 保持与上方一致，仅输出一次正确的 nonce
-                // 已在表单顶部使用：wp_nonce_field('wpcomments_features_action', 'wpcomments_features_nonce');
-                // 这里不再重复输出，避免同名字段覆盖导致校验失败。
-                ?>
-                <button type="submit" class="button button-primary"><?php esc_html_e('保存设置', 'wpcomments'); ?></button>
-            </div>
-        </form>
-    <?php
-        }
-
-    private function render_management_tab()
-    {
-    ?>
-        <form method="post" action="" id="wpcomments-management-form">
-            <table class="form-table">
-                <?php
-                $this->render_checkbox_field(array('option_name' => 'wpcomments_enable_delete_pending'));
-                $this->render_checkbox_field(array('option_name' => 'wpcomments_enable_frequently_replies'));
-                $this->render_checkbox_field(array('option_name' => 'wpcomments_enable_moderation_info'));
-                $this->render_checkbox_field(array('option_name' => 'wpcomments_enable_sticky_comments'));
-                $this->render_checkbox_field(array('option_name' => 'wpcomments_enable_gongan_beian'));
-                ?>
-            </table>
-
-            <?php $effective_frequently_enabled = class_exists('WPComments\\WPComments_Network_Settings') 
-                ? \WPComments\WPComments_Network_Settings::get_effective_setting('wpcomments_enable_frequently_replies', get_option('wpcomments_enable_frequently_replies', false))
-                : get_option('wpcomments_enable_frequently_replies', false);
-            if ($effective_frequently_enabled): ?>
-                <div class="wpcomments-stats-card">
-                    <h3><?php esc_html_e('常用回复管理', 'wpcomments'); ?></h3>
-                    <p><?php esc_html_e('管理您的常用回复模板，提高评论回复效率。', 'wpcomments'); ?></p>
-                    <div class="wpcomments-action-buttons">
-                        <a href="<?php echo esc_url(admin_url('edit-comments.php?page=wpcomments-frequently-replies')); ?>" class="button button-secondary">
-                            <?php esc_html_e('管理常用回复', 'wpcomments'); ?>
-                        </a>
-                    </div>
-                </div>
-            <?php endif; ?>
-
-            <?php $effective_delete_pending_enabled = class_exists('WPComments\\WPComments_Network_Settings') 
-                ? \WPComments\WPComments_Network_Settings::get_effective_setting('wpcomments_enable_delete_pending', get_option('wpcomments_enable_delete_pending', false))
-                : get_option('wpcomments_enable_delete_pending', false);
-            if ($effective_delete_pending_enabled): ?>
-                <div class="wpcomments-stats-card">
-                    <h3><?php esc_html_e('删除待审核评论', 'wpcomments'); ?></h3>
-                    <p><?php esc_html_e('批量删除站点内所有待审核状态的评论。', 'wpcomments'); ?></p>
-                    <div class="wpcomments-action-buttons">
-                        <a href="<?php echo esc_url(admin_url('edit-comments.php?page=wpcomments-delete-pending')); ?>" class="button button-secondary">
-                            <?php esc_html_e('打开删除工具', 'wpcomments'); ?>
-                        </a>
-                    </div>
-                </div>
-            <?php endif; ?>
-
-            <div class="wpcomments-submit-wrapper">
-                <?php wp_nonce_field('wpcomments_management_nonce', 'wpcomments_management_nonce'); ?>
-                <button type="submit" class="button button-primary"><?php esc_html_e('保存设置', 'wpcomments'); ?></button>
-            </div>
-        </form>
-    <?php
-    }
-
-    private function render_notifications_tab()
-    {
-        if (!class_exists('WPComments\\WPComments_Email_Notification')) {
-            echo '<div class="notice notice-error"><p>邮件通知功能类未加载。请确保插件正确安装。</p></div>';
+            \Wenpai_Admin_UI::row($row_args);
             return;
         }
 
-        $notification = new \WPComments\WPComments_Email_Notification();
-        $notification->output_admin_settings_page();
+        echo '<div class="wpcomments-fallback-row"><label>' . esc_html($title) . '</label>' . $control_html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in switch_html().
     }
 
-
-
-    private function render_advanced_tab()
+    /**
+     * Render Basic tab.
+     *
+     * @return void
+     */
+    private function render_basic_tab(): void
     {
-    ?>
-        <form method="post" action="" id="wpcomments-advanced-form">
-        <div class="wpcomments-stats-card">
-            <h3><?php esc_html_e('插件信息', 'wpcomments'); ?></h3>
-            <table class="form-table">
-                <tr>
-                    <th><?php esc_html_e('版本', 'wpcomments'); ?></th>
-                    <td><?php echo esc_html(WPCOMMENTS_VERSION); ?></td>
-                </tr>
-                <tr>
-                    <th><?php esc_html_e('插件路径', 'wpcomments'); ?></th>
-                    <td><?php echo esc_html(WPCOMMENTS_PATH); ?></td>
-                </tr>
-                <tr>
-                    <th><?php esc_html_e('网络激活', 'wpcomments'); ?></th>
-                    <td><?php echo esc_html($this->is_network_activated() ? __('是', 'wpcomments') : __('否', 'wpcomments')); ?></td>
-                </tr>
-            </table>
+        $comments_disabled = (bool) WPComments_Suite_Integration::effective_setting('wpcomments_disable_comments', false);
+        $private_enabled   = !$comments_disabled && (bool) WPComments_Suite_Integration::effective_setting('wpcomments_enable_private_comments', false);
+        $limiter_enabled   = !$comments_disabled && (bool) WPComments_Suite_Integration::effective_setting('wpcomments_enable_comment_limiter', false);
 
-            <h3><?php esc_html_e('卸载数据', 'wpcomments'); ?></h3>
-            <?php if (is_multisite()): ?>
-            <p class="description"><?php esc_html_e('多站点卸载默认保留所有站点数据。仅可由运维人员在备份后通过 WPCOMMENTS_DELETE_DATA_ON_UNINSTALL 常量明确启用删除。', 'wpcomments'); ?></p>
-            <?php else: ?>
-            <label>
-                <input type="checkbox" name="wpcomments_delete_data_on_uninstall" value="1" <?php checked((bool) get_option('wpcomments_delete_data_on_uninstall', false)); ?>>
-                <?php esc_html_e('卸载插件时删除设置、举报表和插件评论元数据', 'wpcomments'); ?>
-            </label>
-            <p class="description"><?php esc_html_e('默认不删除历史数据。启用前请先备份；停用插件不会删除数据。', 'wpcomments'); ?></p>
-            <?php endif; ?>
+        $private_options = get_option('wpcomments_private_comment_options', array());
+        if (!is_array($private_options)) {
+            $private_options = array();
+        }
+        $limiter_options = get_option('wpcomments_comment_limiter_options', array());
+        if (!is_array($limiter_options)) {
+            $limiter_options = array();
+        }
+        ?>
+        <form method="post" action="options.php" id="wpcomments-basic-form" class="wenpai-stack">
+            <?php settings_fields($this->group_basic); ?>
+            <?php wp_referer_field(); ?>
 
-            <div class="wpcomments-action-buttons">
-                <a href="https://github.com/WenPai-org/wpcomments" target="_blank" rel="noopener noreferrer" class="button button-secondary">
-                    <?php esc_html_e('文档', 'wpcomments'); ?>
-                </a>
-                <a href="https://github.com/WenPai-org/wpcomments/issues" target="_blank" rel="noopener noreferrer" class="button button-secondary">
-                    <?php esc_html_e('报告问题', 'wpcomments'); ?>
-                </a>
+            <?php
+            if (class_exists('Wenpai_Admin_UI', false)) {
+                \Wenpai_Admin_UI::card_open(
+                    array(
+                        'title' => __('核心开关', 'wpcomments'),
+                        'icon'  => 'settings',
+                        'tight' => true,
+                    )
+                );
+            }
+            $this->render_toggle_row(
+                'wpcomments_disable_comments',
+                __('完全禁用评论功能', 'wpcomments'),
+                __('同时隐藏前台评论区、后台评论菜单，并关闭评论 REST API 与 XML-RPC 写入接口。', 'wpcomments'),
+                'shield-check',
+                __('开启后将关闭全站评论入口，已有评论数据不会被删除。', 'wpcomments')
+            );
+            $this->render_toggle_row(
+                'wpcomments_enable_validation',
+                __('评论表单前端验证', 'wpcomments'),
+                __('提交前校验必填项与邮箱格式，并拦截包含外链的垃圾提交。', 'wpcomments'),
+                'check'
+            );
+            $this->render_toggle_row(
+                'wpcomments_enable_remove_website_field',
+                __('移除网站链接字段', 'wpcomments'),
+                __('隐藏默认评论表单中的「站点」URL 输入框，减少垃圾外链。', 'wpcomments'),
+                'link'
+            );
+            $this->render_toggle_row(
+                'wpcomments_enable_private_comments',
+                __('私密评论', 'wpcomments'),
+                __('访客可勾选将评论设为私密，仅站点管理员与编辑可见，不对公开访客展示。', 'wpcomments'),
+                'eye'
+            );
+            $this->render_toggle_row(
+                'wpcomments_enable_comment_limiter',
+                __('评论字符限制', 'wpcomments'),
+                __('约束单条评论的最少与最多字符数，避免无意义灌水或超长刷屏。', 'wpcomments'),
+                'equalizer'
+            );
+            if (class_exists('Wenpai_Admin_UI', false)) {
+                \Wenpai_Admin_UI::card_close();
+            }
+            ?>
+
+            <div id="wpcomments-private-options-card"<?php echo $private_enabled ? '' : ' hidden'; ?>>
+                <?php
+                if (class_exists('Wenpai_Admin_UI', false)) {
+                    \Wenpai_Admin_UI::card_open(
+                        array(
+                            'title' => __('私密评论参数', 'wpcomments'),
+                            'icon'  => 'eye',
+                        )
+                    );
+                }
+                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                    array(
+                        'id'           => 'wpcomments-private-default-checked',
+                        'label'        => __('默认勾选私密选项', 'wpcomments'),
+                        'tip'          => __('开启后，评论表单中的私密评论复选框默认处于勾选状态。', 'wpcomments'),
+                        'type'         => 'toggle',
+                        'control_html' => WPComments_Suite_Integration::switch_html(
+                            array(
+                                'id'      => 'wpcomments-private-default-checked',
+                                'name'    => 'wpcomments_private_comment_options[default_checked]',
+                                'checked' => !empty($private_options['default_checked']),
+                            )
+                        ),
+                    )
+                );
+                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                    array(
+                        'id'           => 'wpcomments-private-label-text',
+                        'label'        => __('复选框标签文案', 'wpcomments'),
+                        'tip'          => __('显示在前台评论表单私密复选框旁的提示文案。', 'wpcomments'),
+                        'control_html' => '<input type="text" id="wpcomments-private-label-text" name="wpcomments_private_comment_options[label_text]" value="' . esc_attr((string) ($private_options['label_text'] ?? __('Keep this comment private (visible to site owners only)', 'wpcomments'))) . '">',
+                    )
+                );
+                if (class_exists('Wenpai_Admin_UI', false)) {
+                    \Wenpai_Admin_UI::card_close();
+                }
+                ?>
             </div>
-        </div>
-        <?php wp_nonce_field('wpcomments_advanced_nonce', 'wpcomments_advanced_nonce'); ?>
-        <p class="submit"><button type="submit" class="button button-primary"><?php esc_html_e('保存设置', 'wpcomments'); ?></button></p>
+
+            <div id="wpcomments-limiter-options-card"<?php echo $limiter_enabled ? '' : ' hidden'; ?>>
+                <?php
+                if (class_exists('Wenpai_Admin_UI', false)) {
+                    \Wenpai_Admin_UI::card_open(
+                        array(
+                            'title' => __('字符限制参数', 'wpcomments'),
+                            'icon'  => 'equalizer',
+                        )
+                    );
+                }
+                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                    array(
+                        'id'           => 'wpcomments-limiter-min',
+                        'label'        => __('最小字符数', 'wpcomments'),
+                        'tip'          => __('单条评论允许提交的最少字符数（范围 1 至 500）。', 'wpcomments'),
+                        'type'         => 'number',
+                        'control_html' => '<input type="number" id="wpcomments-limiter-min" name="wpcomments_comment_limiter_options[minimum_characters]" value="' . esc_attr((string) ($limiter_options['minimum_characters'] ?? 20)) . '" min="1" max="500">',
+                    )
+                );
+                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                    array(
+                        'id'           => 'wpcomments-limiter-max',
+                        'label'        => __('最大字符数', 'wpcomments'),
+                        'tip'          => __('单条评论允许提交的最多字符数（范围 50 至 5000，须大于最小值）。', 'wpcomments'),
+                        'type'         => 'number',
+                        'control_html' => '<input type="number" id="wpcomments-limiter-max" name="wpcomments_comment_limiter_options[maximum_characters]" value="' . esc_attr((string) ($limiter_options['maximum_characters'] ?? 1000)) . '" min="50" max="5000">',
+                    )
+                );
+                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                    array(
+                        'id'           => 'wpcomments-limiter-min-msg',
+                        'label'        => __('字数不足提示', 'wpcomments'),
+                        'tip'          => __('评论字数低于最小字符数时展示给访客的提示文案。', 'wpcomments'),
+                        'control_html' => '<input type="text" id="wpcomments-limiter-min-msg" name="wpcomments_comment_limiter_options[minimum_message]" value="' . esc_attr((string) ($limiter_options['minimum_message'] ?? __('Your comment is below the minimum allowed limit. Please try to be more expressive.', 'wpcomments'))) . '">',
+                    )
+                );
+                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                    array(
+                        'id'           => 'wpcomments-limiter-max-msg',
+                        'label'        => __('字数超限提示', 'wpcomments'),
+                        'tip'          => __('评论字数超过最大字符数时展示给访客的提示文案。', 'wpcomments'),
+                        'control_html' => '<input type="text" id="wpcomments-limiter-max-msg" name="wpcomments_comment_limiter_options[maximum_message]" value="' . esc_attr((string) ($limiter_options['maximum_message'] ?? __('Your comment exceeds the maximum limit allowed. Please try to reduce it.', 'wpcomments'))) . '">',
+                    )
+                );
+                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                    array(
+                        'id'           => 'wpcomments-limiter-admin-exempt',
+                        'label'        => __('管理员豁免限制', 'wpcomments'),
+                        'tip'          => __('开启后，站点管理员发表回复时不受字符数上下限约束。', 'wpcomments'),
+                        'type'         => 'toggle',
+                        'control_html' => WPComments_Suite_Integration::switch_html(
+                            array(
+                                'id'        => 'wpcomments-limiter-admin-exempt',
+                                'name'      => 'wpcomments_comment_limiter_options[enable_admin_feature]',
+                                'checked'   => 'yes' === ($limiter_options['enable_admin_feature'] ?? 'no'),
+                                'value'     => 'yes',
+                                'off_value' => 'no',
+                            )
+                        ),
+                    )
+                );
+                if (class_exists('Wenpai_Admin_UI', false)) {
+                    \Wenpai_Admin_UI::card_close();
+                }
+                ?>
+            </div>
+
+            <?php $this->render_form_submit_bar(); ?>
         </form>
-<?php
+        <?php
+    }
+
+    /**
+     * Render Features tab.
+     *
+     * @return void
+     */
+    private function render_features_tab(): void
+    {
+        $report_enabled = (bool) WPComments_Suite_Integration::effective_setting('wpcomments_enable_report_comments', false);
+
+        $val_threshold    = absint(get_option('wpcomments_report_threshold', 3));
+        $val_privacy      = (string) WPComments_Suite_Integration::effective_setting(
+            'wpcomments_report_privacy_notice',
+            get_option('wpcomments_report_privacy_notice', __('举报将记录必要信息用于防刷与审核，数据保留 {days} 天。', 'wpcomments'))
+        );
+        $val_logged_in    = (bool) WPComments_Suite_Integration::effective_setting('wpcomments_report_logged_in_only', get_option('wpcomments_report_logged_in_only', 0));
+        $val_min_interval = (int) WPComments_Suite_Integration::effective_setting('wpcomments_report_min_interval', get_option('wpcomments_report_min_interval', 10));
+        $val_retention    = (int) WPComments_Suite_Integration::effective_setting('wpcomments_report_retention_days', get_option('wpcomments_report_retention_days', 90));
+
+        $locked_logged_in    = $this->is_option_network_locked('wpcomments_report_logged_in_only');
+        $locked_min_interval = $this->is_option_network_locked('wpcomments_report_min_interval');
+        $locked_retention    = $this->is_option_network_locked('wpcomments_report_retention_days');
+        $locked_privacy      = $this->is_option_network_locked('wpcomments_report_privacy_notice');
+
+        $reports_btn = ($report_enabled && class_exists('Wenpai_Admin_UI', false))
+            ? \Wenpai_Admin_UI::button_html(
+                array(
+                    'label'   => __('查看举报记录', 'wpcomments'),
+                    'href'    => admin_url('edit-comments.php?page=wpcomments-reports'),
+                    'variant' => 'ghost',
+                    'size'    => 'sm',
+                )
+            )
+            : '';
+        ?>
+        <form method="post" action="" id="wpcomments-features-form" class="wenpai-stack">
+            <?php wp_nonce_field('wpcomments_features_action', 'wpcomments_features_nonce'); ?>
+
+            <?php
+            if (class_exists('Wenpai_Admin_UI', false)) {
+                \Wenpai_Admin_UI::card_open(
+                    array(
+                        'title' => __('互动与治理功能', 'wpcomments'),
+                        'icon'  => 'sparkle',
+                        'tight' => true,
+                    )
+                );
+            }
+            $this->render_toggle_row(
+                'wpcomments_enable_role_badge',
+                __('用户角色徽章', 'wpcomments'),
+                __('在评论者姓名旁显示其站点角色标识（如管理员、编辑、作者等）。', 'wpcomments'),
+                'user'
+            );
+            $this->render_toggle_row(
+                'wpcomments_enable_report_comments',
+                __('评论举报系统', 'wpcomments'),
+                __('允许访客举报不当评论，达到阈值后自动转为待审核状态，并支持在评论菜单下集中处理。', 'wpcomments'),
+                'warn',
+                '',
+                $reports_btn
+            );
+            if (class_exists('Wenpai_Admin_UI', false)) {
+                \Wenpai_Admin_UI::card_close();
+            }
+            ?>
+
+            <div id="wpcomments-report-options-card"<?php echo $report_enabled ? '' : ' hidden'; ?>>
+                <?php
+                if (class_exists('Wenpai_Admin_UI', false)) {
+                    \Wenpai_Admin_UI::card_open(
+                        array(
+                            'title' => __('举报策略参数', 'wpcomments'),
+                            'icon'  => 'shield-check',
+                        )
+                    );
+                }
+                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                    array(
+                        'id'           => 'wpcomments-report-threshold',
+                        'label'        => __('自动转审阈值', 'wpcomments'),
+                        'tip'          => __('同一评论累计被举报达到此次数后，自动移入待审核列表。', 'wpcomments'),
+                        'type'         => 'number',
+                        'control_html' => '<input type="number" id="wpcomments-report-threshold" name="wpcomments_report_threshold" value="' . esc_attr((string) $val_threshold) . '" min="1" max="50">',
+                    )
+                );
+                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                    array(
+                        'id'           => 'wpcomments-report-logged-in',
+                        'label'        => __('仅登录用户可举报', 'wpcomments'),
+                        'tip'          => __('开启后，未登录访客无法提交评论举报，降低恶意刷举报风险。', 'wpcomments'),
+                        'desc'         => $locked_logged_in ? __('由多站点网络管理员统一控制', 'wpcomments') : '',
+                        'type'         => 'toggle',
+                        'control_html' => WPComments_Suite_Integration::switch_html(
+                            array(
+                                'id'       => 'wpcomments-report-logged-in',
+                                'name'     => 'wpcomments_report_logged_in_only',
+                                'checked'  => $val_logged_in,
+                                'disabled' => $locked_logged_in,
+                            )
+                        ),
+                    )
+                );
+                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                    array(
+                        'id'           => 'wpcomments-report-min-interval',
+                        'label'        => __('最小举报间隔（分钟）', 'wpcomments'),
+                        'tip'          => __('同一登录用户或来源 IP 连续举报之间的最短冷却时间，默认 10 分钟。', 'wpcomments'),
+                        'desc'         => $locked_min_interval ? __('由多站点网络管理员统一控制', 'wpcomments') : '',
+                        'type'         => 'number',
+                        'control_html' => '<input type="number" id="wpcomments-report-min-interval" name="wpcomments_report_min_interval" value="' . esc_attr((string) $val_min_interval) . '" min="1" max="1440"' . disabled($locked_min_interval, true, false) . '>',
+                    )
+                );
+                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                    array(
+                        'id'           => 'wpcomments-report-retention',
+                        'label'        => __('举报数据保留天数', 'wpcomments'),
+                        'tip'          => __('超过设定天数的历史举报记录会由每日计划任务自动清理。', 'wpcomments'),
+                        'desc'         => $locked_retention ? __('由多站点网络管理员统一控制', 'wpcomments') : '',
+                        'type'         => 'number',
+                        'control_html' => '<input type="number" id="wpcomments-report-retention" name="wpcomments_report_retention_days" value="' . esc_attr((string) $val_retention) . '" min="1" max="3650"' . disabled($locked_retention, true, false) . '>',
+                    )
+                );
+                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                    array(
+                        'id'           => 'wpcomments-report-privacy',
+                        'label'        => __('举报隐私提示文案', 'wpcomments'),
+                        'tip'          => __('用于前台「举报」按钮的悬浮提示与无障碍朗读说明。', 'wpcomments'),
+                        'desc'         => $locked_privacy
+                            ? __('由多站点网络管理员统一控制', 'wpcomments')
+                            : __('支持 {days} 变量，展示时自动替换为保留天数。', 'wpcomments'),
+                        'control_html' => '<input type="text" id="wpcomments-report-privacy" name="wpcomments_report_privacy_notice" value="' . esc_attr($val_privacy) . '"' . disabled($locked_privacy, true, false) . '>',
+                    )
+                );
+                if (class_exists('Wenpai_Admin_UI', false)) {
+                    \Wenpai_Admin_UI::card_close();
+                }
+                ?>
+            </div>
+
+            <?php $this->render_form_submit_bar(); ?>
+        </form>
+        <?php
+    }
+
+    /**
+     * Render Management tab.
+     *
+     * Note: Frequently Replies keeps its own dedicated submenu under Comments (`edit-comments.php?page=wpcomments-frequently-replies`).
+     *
+     * @return void
+     */
+    private function render_management_tab(): void
+    {
+        $freq_enabled   = (bool) WPComments_Suite_Integration::effective_setting('wpcomments_enable_frequently_replies', false);
+        $delete_enabled = (bool) WPComments_Suite_Integration::effective_setting('wpcomments_enable_delete_pending', false);
+
+        $freq_btn = ($freq_enabled && class_exists('Wenpai_Admin_UI', false))
+            ? \Wenpai_Admin_UI::button_html(
+                array(
+                    'label'   => __('管理常用回复', 'wpcomments'),
+                    'href'    => admin_url('edit-comments.php?page=wpcomments-frequently-replies'),
+                    'variant' => 'ghost',
+                    'size'    => 'sm',
+                )
+            )
+            : '';
+
+        $delete_btn = ($delete_enabled && class_exists('Wenpai_Admin_UI', false))
+            ? \Wenpai_Admin_UI::button_html(
+                array(
+                    'label'   => __('打开清理工具', 'wpcomments'),
+                    'href'    => admin_url('edit-comments.php?page=wpcomments-delete-pending'),
+                    'variant' => 'ghost',
+                    'size'    => 'sm',
+                )
+            )
+            : '';
+        ?>
+        <form method="post" action="" id="wpcomments-management-form" class="wenpai-stack">
+            <?php wp_nonce_field('wpcomments_management_nonce', 'wpcomments_management_nonce'); ?>
+
+            <?php
+            if (class_exists('Wenpai_Admin_UI', false)) {
+                \Wenpai_Admin_UI::card_open(
+                    array(
+                        'title' => __('审核与运营模块', 'wpcomments'),
+                        'icon'  => 'tools',
+                        'tight' => true,
+                    )
+                );
+            }
+            $this->render_toggle_row(
+                'wpcomments_enable_frequently_replies',
+                __('常用回复模板', 'wpcomments'),
+                __('在「评论 → 常用回复」独立页面维护快捷短语，回复评论时可一键插入预设内容。', 'wpcomments'),
+                'feedback',
+                $freq_enabled ? __('独立管理页位于后台「评论 → 常用回复」菜单下。', 'wpcomments') : '',
+                $freq_btn
+            );
+            $this->render_toggle_row(
+                'wpcomments_enable_delete_pending',
+                __('批量清理待审核评论', 'wpcomments'),
+                __('开启后在「评论 → 删除待审核评论」提供一键清空待审核评论工具。', 'wpcomments'),
+                'tools',
+                '',
+                $delete_btn
+            );
+            $this->render_toggle_row(
+                'wpcomments_enable_moderation_info',
+                __('评论审核修订信息', 'wpcomments'),
+                __('在后台评论列表展示最后编辑时间与审核修订记录，便于团队协作核查。', 'wpcomments'),
+                'info'
+            );
+            $this->render_toggle_row(
+                'wpcomments_enable_sticky_comments',
+                __('置顶评论', 'wpcomments'),
+                __('允许管理员将重要评论置顶展示在文章评论列表最上方。', 'wpcomments'),
+                'sparkle'
+            );
+            $this->render_toggle_row(
+                'wpcomments_enable_gongan_beian',
+                __('公安备案合规辅助', 'wpcomments'),
+                __('在后台评论列表显示来源 IP、端口与精确提交时间，并在评论写入时记录源端口。', 'wpcomments'),
+                'shield-check'
+            );
+            if (class_exists('Wenpai_Admin_UI', false)) {
+                \Wenpai_Admin_UI::card_close();
+            }
+            ?>
+
+            <?php $this->render_form_submit_bar(); ?>
+        </form>
+        <?php
+    }
+
+    /**
+     * Render Notifications tab.
+     *
+     * @return void
+     */
+    private function render_notifications_tab(): void
+    {
+        if (!class_exists(__NAMESPACE__ . '\\WPComments_Email_Notification')) {
+            $file = WPCOMMENTS_PATH . 'includes/class-wpcomments-email-notification.php';
+            if (is_readable($file)) {
+                require_once $file;
+            }
+        }
+
+        if (!class_exists(__NAMESPACE__ . '\\WPComments_Email_Notification')) {
+            if (class_exists('Wenpai_Admin_UI', false)) {
+                \Wenpai_Admin_UI::notice(
+                    array(
+                        'level' => 'bad',
+                        'text'  => __('邮件通知模块文件缺失，请重新安装插件。', 'wpcomments'),
+                    )
+                );
+            }
+            return;
+        }
+
+        $notification = new WPComments_Email_Notification();
+        $notification->output_admin_settings_page(
+            array(
+                'show_enable_toggle' => true,
+                'enable_checked'     => (bool) WPComments_Suite_Integration::effective_setting('wpcomments_enable_email_notification', false),
+                'enable_locked'      => $this->is_option_network_locked('wpcomments_enable_email_notification'),
+            )
+        );
+    }
+
+    /**
+     * Render Advanced tab.
+     *
+     * @return void
+     */
+    private function render_advanced_tab(): void
+    {
+        $summary = WPComments_Suite_Integration::runtime_summary();
+
+        $mode_label = $summary['comments_disabled']
+            ? __('已全站禁用评论', 'wpcomments')
+            : __('模块化治理模式', 'wpcomments');
+
+        $modules_value = sprintf(
+            /* translators: 1: enabled count, 2: total count */
+            __('%1$d / %2$d 个', 'wpcomments'),
+            $summary['enabled_count'],
+            $summary['total_count']
+        );
+        ?>
+        <form method="post" action="" id="wpcomments-advanced-form" class="wenpai-stack">
+            <?php wp_nonce_field('wpcomments_advanced_nonce', 'wpcomments_advanced_nonce'); ?>
+
+            <?php
+            if (class_exists('Wenpai_Admin_UI', false)) {
+                \Wenpai_Admin_UI::card_open(
+                    array(
+                        'title' => __('运行状态', 'wpcomments'),
+                        'icon'  => 'info',
+                    )
+                );
+                \Wenpai_Admin_UI::status_list(
+                    array(
+                        'compact' => true,
+                        'items'   => array(
+                            array(
+                                'label' => __('插件版本', 'wpcomments'),
+                                'value' => WPCOMMENTS_VERSION,
+                            ),
+                            array(
+                                'label' => __('当前模式', 'wpcomments'),
+                                'value' => $mode_label,
+                                'tone'  => $summary['comments_disabled'] ? 'warn' : 'ok',
+                            ),
+                            array(
+                                'label' => __('已启用模块', 'wpcomments'),
+                                'value' => $modules_value,
+                            ),
+                            array(
+                                'label' => __('多站点网络激活', 'wpcomments'),
+                                'value' => $this->is_network_activated() ? __('是', 'wpcomments') : __('否', 'wpcomments'),
+                            ),
+                        ),
+                    )
+                );
+                \Wenpai_Admin_UI::card_close();
+
+                \Wenpai_Admin_UI::card_open(
+                    array(
+                        'title' => __('卸载数据策略', 'wpcomments'),
+                        'icon'  => 'shield-check',
+                        'tight' => true,
+                    )
+                );
+                if (is_multisite()) {
+                    \Wenpai_Admin_UI::row(
+                        array(
+                            'icon'  => 'info',
+                            'title' => __('多站点卸载保护', 'wpcomments'),
+                            'desc'  => __('多站点卸载默认保留所有站点数据。仅可由运维人员在备份后通过 WPCOMMENTS_DELETE_DATA_ON_UNINSTALL 常量显式开启清理。', 'wpcomments'),
+                        )
+                    );
+                } else {
+                    \Wenpai_Admin_UI::row(
+                        array(
+                            'icon'         => 'warn',
+                            'title'        => __('卸载时清理插件数据', 'wpcomments'),
+                            'desc'         => __('默认保留历史数据。开启后，删除插件将一并移除插件设置、举报表与评论扩展元数据，操作不可撤销，请先备份。', 'wpcomments'),
+                            'control_html' => WPComments_Suite_Integration::switch_html(
+                                array(
+                                    'id'      => 'wpcomments-delete-data-on-uninstall',
+                                    'name'    => 'wpcomments_delete_data_on_uninstall',
+                                    'checked' => (bool) get_option('wpcomments_delete_data_on_uninstall', false),
+                                )
+                            ),
+                        )
+                    );
+                }
+                \Wenpai_Admin_UI::card_close();
+            }
+
+            if (!is_multisite()) {
+                $this->render_form_submit_bar();
+            }
+            ?>
+        </form>
+        <?php
+    }
+
+    /**
+     * Render Help tab using Wenpai_Admin_UI::help_page() (kit v0.15.0 + D-54).
+     *
+     * @return void
+     */
+    private function render_help_tab(): void
+    {
+        if (!class_exists('Wenpai_Admin_UI', false)) {
+            return;
+        }
+
+        $display    = WPComments_Suite_Integration::display();
+        $whitelabel = !empty($display['whitelabel']);
+        $summary    = WPComments_Suite_Integration::runtime_summary();
+
+        $quick_links = array(
+            array(
+                'icon'  => 'settings',
+                'title' => __('基础与模块设置', 'wpcomments'),
+                'desc'  => __('按需开关评论表单验证、字符限制与治理功能', 'wpcomments'),
+                'href'  => WPComments_Suite_Integration::settings_url(array('tab' => 'basic')),
+            ),
+        );
+
+        if ('' !== $display['docs_url']) {
+            $quick_links[] = array(
+                'icon'     => 'info',
+                'title'    => __('使用文档', 'wpcomments'),
+                'desc'     => __('查看模块说明、多站点治理与常见问题指引', 'wpcomments'),
+                'href'     => $display['docs_url'],
+                'target'   => '_blank',
+                'official' => true,
+            );
+        }
+
+        if ('' !== $display['feedback_url']) {
+            $quick_links[] = array(
+                'icon'     => 'feedback',
+                'title'    => __('问题反馈', 'wpcomments'),
+                'desc'     => __('提交使用异常或新功能建议', 'wpcomments'),
+                'href'     => $display['feedback_url'],
+                'target'   => '_blank',
+                'official' => true,
+            );
+        }
+
+        $groups = array(
+            array(
+                'title' => __('基础配置与模块启用', 'wpcomments'),
+                'icon'  => 'settings',
+                'open'  => true,
+                'steps' => array(
+                    array(
+                        'title' => __('开启「完全禁用评论功能」会删除已有评论吗？', 'wpcomments'),
+                        'body'  => __('不会。该开关仅关闭前台评论表单、后台评论菜单以及 REST API 与 XML-RPC 写入接口，数据库中的历史评论保持原样。', 'wpcomments'),
+                    ),
+                    array(
+                        'title' => __('每个评论功能都需要全部开启吗？', 'wpcomments'),
+                        'body'  => __('不需要。所有模块均默认按需启用，未勾选的模块不会加载对应脚本或前台样式，减少站点开销。', 'wpcomments'),
+                    ),
+                    array(
+                        'title' => __('如何为评论启用回复邮件通知？', 'wpcomments'),
+                        'body'  => __('进入「通知设置」标签页，开启「启用邮件通知」并配置管理员邮箱与发件人信息；已订阅列表可在「评论 → 评论订阅」中查看。', 'wpcomments'),
+                    ),
+                ),
+            ),
+            array(
+                'title' => __('常用回复、举报与置顶', 'wpcomments'),
+                'icon'  => 'feedback',
+                'open'  => false,
+                'steps' => array(
+                    array(
+                        'title' => __('在哪里添加和管理常用回复模板？', 'wpcomments'),
+                        'body'  => __('在「管理工具」开启「常用回复模板」后，进入 WordPress 左侧菜单「评论 → 常用回复」独立页面创建和排序模板，审核评论时即可一键插入。', 'wpcomments'),
+                    ),
+                    array(
+                        'title' => __('评论被举报达到阈值后会发生什么？', 'wpcomments'),
+                        'body'  => __('系统会自动将该评论状态调整为「待审核」，并保留防刷记录，管理员可在「评论 → 评论举报」页面集中复核处理。', 'wpcomments'),
+                    ),
+                ),
+            ),
+            array(
+                'title' => __('多站点与数据安全', 'wpcomments'),
+                'icon'  => 'shield-check',
+                'open'  => false,
+                'steps' => array(
+                    array(
+                        'title' => __('多站点环境下子站点为什么部分开关不可修改？', 'wpcomments'),
+                        'body'  => __('当网络管理员在「网络管理 → 设置 → 文派评论」中锁定了指定选项时，子站点对应开关将展示为只读状态并以网络配置为准。', 'wpcomments'),
+                    ),
+                    array(
+                        'title' => __('停用或卸载插件时会丢失评论配置吗？', 'wpcomments'),
+                        'body'  => __('停用插件不会清理任何数据；卸载插件默认也保留数据，仅当你在「高级设置」主动开启卸载清理选项时才会移除插件表与配置。', 'wpcomments'),
+                    ),
+                ),
+            ),
+        );
+
+        $wp_version    = (string) get_bloginfo('version');
+        $product_label = $whitelabel ? $display['brand'] : $display['plugin_name'];
+        $modules_text  = $summary['comments_disabled']
+            ? __('已全站禁用评论', 'wpcomments')
+            : sprintf(
+                /* translators: 1: enabled count, 2: total count */
+                __('%1$d / %2$d 个', 'wpcomments'),
+                $summary['enabled_count'],
+                $summary['total_count']
+            );
+
+        $copy_lines = array(
+            sprintf('%s: %s', $product_label, WPCOMMENTS_VERSION),
+            sprintf('WordPress: %s', $wp_version),
+            sprintf('PHP: %s', PHP_VERSION),
+            sprintf('Mode: %s', $summary['comments_disabled'] ? 'disabled' : 'enhanced'),
+            sprintf('Modules: %d/%d', $summary['enabled_count'], $summary['total_count']),
+            sprintf('Multisite: %s', is_multisite() ? 'yes' : 'no'),
+        );
+
+        \Wenpai_Admin_UI::help_page(
+            array(
+                'slug'        => 'wpcomments',
+                'whitelabel'  => $whitelabel,
+                'quick_links' => $quick_links,
+                'groups'      => $groups,
+                'diagnostics' => array(
+                    'title'     => __('环境与支持信息', 'wpcomments'),
+                    'meta'      => sprintf('%1$s %2$s · PHP %3$s', $product_label, WPCOMMENTS_VERSION, PHP_VERSION),
+                    'items'     => array(
+                        array(
+                            'label' => __('当前版本', 'wpcomments'),
+                            'value' => WPCOMMENTS_VERSION,
+                        ),
+                        array(
+                            'label' => __('WordPress / PHP', 'wpcomments'),
+                            'value' => sprintf('WordPress %1$s · PHP %2$s', $wp_version, PHP_VERSION),
+                        ),
+                        array(
+                            'label' => __('已启用模块', 'wpcomments'),
+                            'value' => $modules_text,
+                        ),
+                        array(
+                            'label' => __('多站点环境', 'wpcomments'),
+                            'value' => is_multisite() ? __('是', 'wpcomments') : __('否', 'wpcomments'),
+                        ),
+                    ),
+                    'copy_text' => implode("\n", $copy_lines),
+                    'note'      => __('提交支持工单时可复制附带，不含敏感信息。', 'wpcomments'),
+                ),
+            )
+        );
+    }
+
+    /**
+     * Render a consistent card-foot submit action row.
+     *
+     * @param string $label Submit button label.
+     * @return void
+     */
+    private function render_form_submit_bar(string $label = ''): void
+    {
+        $btn_label = '' !== $label ? $label : __('保存设置', 'wpcomments');
+        if (class_exists('Wenpai_Admin_UI', false)) {
+            echo '<div class="wenpai-row">';
+            \Wenpai_Admin_UI::button(
+                array(
+                    'label'   => $btn_label,
+                    'variant' => 'primary',
+                    'type'    => 'submit',
+                )
+            );
+            echo '</div>';
+            return;
+        }
+        echo '<p class="submit"><button type="submit" class="button button-primary">' . esc_html($btn_label) . '</button></p>';
+    }
+
+    /**
+     * Read network-controlled option names in multisite.
+     *
+     * @return string[]
+     */
+    private function get_network_controlled_options(): array
+    {
+        if (!is_multisite()) {
+            return array();
+        }
+        $raw = get_site_option('wpcomments_network_controlled_options', array());
+        if (!is_array($raw)) {
+            $raw = array_filter(array_map('trim', explode(',', (string) $raw)));
+        }
+        return array_values(array_map('strval', $raw));
+    }
+
+    /**
+     * Check whether an option is locked by multisite network settings.
+     *
+     * @param string $option_name Option name.
+     * @return bool
+     */
+    private function is_option_network_locked(string $option_name): bool
+    {
+        if (!is_multisite()) {
+            return false;
+        }
+
+        $network_enabled = (bool) get_site_option('wpcomments_network_enabled', 1);
+        $network_enforce = (bool) get_site_option('wpcomments_network_enforce', 0);
+        $allow_override  = (bool) get_site_option('wpcomments_allow_site_override', true);
+
+        if ($network_enforce || !$allow_override) {
+            return true;
+        }
+
+        return $network_enabled && in_array($option_name, $this->get_network_controlled_options(), true);
     }
 
     /**
      * Return whether WordPress network-activated the plugin.
+     *
+     * @return bool
      */
     private function is_network_activated(): bool
     {
         return (bool) WPCOMMENTS_IS_NETWORK;
     }
 
-
-
-
-
-    public function enqueue_admin_assets($hook)
+    /**
+     * Enqueue wenpai-admin-ui kit and lightweight WPComments admin scripts/styles.
+     *
+     * @param string $hook Current admin screen hook suffix.
+     * @return void
+     */
+    public function enqueue_admin_assets(string $hook): void
     {
-        if ('settings_page_' . $this->page_slug !== $hook) {
+        $page        = sanitize_key((string) filter_input(INPUT_GET, 'page', FILTER_UNSAFE_RAW));
+        $target_hook = class_exists('Wenpai_Admin_Menu', false)
+            ? \Wenpai_Admin_Menu::hook($this->page_slug)
+            : 'settings_page_' . $this->page_slug;
+
+        if ($hook !== $target_hook && $page !== $this->page_slug) {
             return;
         }
 
-        wp_enqueue_script('jquery');
-        wp_enqueue_script('wpcomments-admin', WPCOMMENTS_URL . 'assets/js/admin.js', array('jquery'), WPCOMMENTS_VERSION, true);
+        if (class_exists('Wenpai_Admin_Loader', false)) {
+            \Wenpai_Admin_Loader::enqueue(
+                array(
+                    'body' => 'wpcomments-admin',
+                    'full' => true,
+                )
+            );
+        }
 
-        // 使用统一的管理界面样式
         wp_enqueue_style(
             'wpcomments-admin',
             WPCOMMENTS_URL . 'assets/css/admin.css',
-            [],
+            class_exists('Wenpai_Admin_Loader', false) ? array(\Wenpai_Admin_Loader::STYLE_HANDLE) : array(),
             WPCOMMENTS_VERSION
         );
 
-        wp_localize_script('wpcomments-admin', 'wpcomments', [
-            'nonce' => wp_create_nonce('wpcomments_admin_nonce'),
-            'ajaxurl' => admin_url('admin-ajax.php'),
-            'plugin_url' => WPCOMMENTS_URL,
-            'assets_url' => WPCOMMENTS_URL . 'assets/',
-            'is_network_admin' => '0',
-            'is_multisite' => is_multisite() ? '1' : '0',
-        ]);
-
-        wp_localize_script('wpcomments-admin', 'wpcomments_l10n', [
-            'settings_saved' => __('设置已成功保存。', 'wpcomments')
-        ]);
+        wp_enqueue_script(
+            'wpcomments-admin',
+            WPCOMMENTS_URL . 'assets/js/admin.js',
+            array(),
+            WPCOMMENTS_VERSION,
+            true
+        );
     }
 
-    public function handle_setting_update($old_value, $value = null, $option = null)
+    /**
+     * Schedule feature re-initialization after option update.
+     *
+     * @param mixed $old_value Previous value.
+     * @param mixed $value     New value.
+     * @param mixed $option    Option name.
+     * @return void
+     */
+    public function handle_setting_update($old_value, $value = null, $option = null): void
     {
+        unset($old_value, $value, $option);
+
         if (wp_doing_ajax() || wp_doing_cron()) {
             return;
         }
@@ -1081,10 +1682,13 @@ class WPComments_Settings
             return;
         }
 
-        add_action('shutdown', function () {
-            if (!wp_next_scheduled('wpcomments_reinit_features')) {
-                wp_schedule_single_event(time() + 1, 'wpcomments_reinit_features');
+        add_action(
+            'shutdown',
+            static function (): void {
+                if (!wp_next_scheduled('wpcomments_reinit_features')) {
+                    wp_schedule_single_event(time() + 1, 'wpcomments_reinit_features');
+                }
             }
-        });
+        );
     }
 }

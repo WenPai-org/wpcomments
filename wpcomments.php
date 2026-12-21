@@ -61,6 +61,10 @@ add_action(
 require_once WPCOMMENTS_PATH . "includes/class-wpcomments-bootstrap.php";
 require_once WPCOMMENTS_PATH . "includes/class-wpcomments-updater.php";
 
+if (is_readable(WPCOMMENTS_PATH . "lib/wenpai-admin-ui/php/load.php")) {
+    require_once WPCOMMENTS_PATH . "lib/wenpai-admin-ui/php/load.php";
+}
+
 /**
  * Bootstrap the plugin
  *

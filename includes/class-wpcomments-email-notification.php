@@ -99,102 +99,209 @@ class WPComments_Email_Notification {
         echo '</div>';
     }
     
-    public function output_admin_settings_page() {
-        // 成功提示统一交由前端 JS 的 #wpcomments-status 控制，避免重复提示
-
-        $settings = $this->get_all_settings();
+    public function output_admin_settings_page(array $args = array()) {
+        $settings           = $this->get_all_settings();
+        $show_enable_toggle = !empty($args['show_enable_toggle']);
+        $enable_checked     = isset($args['enable_checked']) ? (bool) $args['enable_checked'] : (bool) WPComments_Suite_Integration::effective_setting('wpcomments_enable_email_notification', false);
+        $enable_locked      = !empty($args['enable_locked']);
+        $subscriptions_url  = admin_url('edit-comments.php?page=wpcomments_email_subscriptions');
+        $subs_btn           = class_exists('Wenpai_Admin_UI', false)
+            ? \Wenpai_Admin_UI::button_html(
+                array(
+                    'label'   => __('查看订阅列表', 'wpcomments'),
+                    'href'    => $subscriptions_url,
+                    'variant' => 'ghost',
+                    'size'    => 'sm',
+                )
+            )
+            : '';
         ?>
-        <form method="post" action="" id="wpcomments-email-settings-form">
+        <form method="post" action="" id="wpcomments-email-settings-form" class="wenpai-stack">
             <?php wp_nonce_field('wpcomments_email_settings', 'wpcomments_email_nonce'); ?>
-            
-            <table class="form-table">
-                <tr>
-                    <th scope="row">管理员通知</th>
-                    <td>
-                        <label>
-                            <input type="checkbox" name="wpcomments_email_admin_notification" value="1" <?php checked(1, $settings['admin_notification']); ?> />
-                            启用管理员新评论通知
-                        </label>
-                        <p class="description">有新评论时发送邮件通知给管理员</p>
-                        
-                        <br><br>
-                        <label for="wpcomments_email_admin_email">管理员邮箱：</label>
-                        <input type="email" id="wpcomments_email_admin_email" name="wpcomments_email_admin_email" value="<?php echo esc_attr($settings['admin_email']); ?>" class="regular-text" />
-                        <p class="description">留空使用网站管理员邮箱</p>
-                    </td>
-                </tr>
-                
-                <tr>
-                    <th scope="row">默认订阅状态</th>
-                    <td>
-                        <label>
-                            <input type="checkbox" name="wpcomments_email_default_subscribe" value="1" <?php checked(1, $settings['default_subscribe']); ?> />
-                            默认勾选订阅复选框
-                        </label>
-                        <p class="description">新评论表单中的订阅复选框是否默认勾选</p>
-                    </td>
-                </tr>
-                
-                <tr>
-                    <th scope="row">GDPR 合规</th>
-                    <td>
-                        <label>
-                            <input type="checkbox" name="wpcomments_email_gdpr_enabled" value="1" <?php checked(1, $settings['gdpr_enabled']); ?> />
-                            启用 GDPR 合规复选框
-                        </label>
-                        <p class="description">显示隐私政策同意复选框</p>
-                        
-                        <br><br>
-                        <label for="wpcomments_email_privacy_url">隐私政策页面URL：</label>
-                        <input type="url" id="wpcomments_email_privacy_url" name="wpcomments_email_privacy_url" value="<?php echo esc_attr($settings['privacy_url']); ?>" class="regular-text" />
-                        <p class="description">隐私政策页面的完整URL</p>
-                    </td>
-                </tr>
-                
-                <tr>
-                    <th scope="row">邮件发件人</th>
-                    <td>
-                        <label for="wpcomments_email_from_email">发件人邮箱：</label>
-                        <input type="email" id="wpcomments_email_from_email" name="wpcomments_email_from_email" value="<?php echo esc_attr($settings['from_email']); ?>" class="regular-text" />
-                        <p class="description">留空使用 WordPress 默认发件人邮箱</p>
-                        
-                        <br><br>
-                        <label for="wpcomments_email_from_name">发件人姓名：</label>
-                        <input type="text" id="wpcomments_email_from_name" name="wpcomments_email_from_name" value="<?php echo esc_attr($settings['from_name']); ?>" class="regular-text" />
-                        <p class="description">留空使用网站名称</p>
-                    </td>
-                </tr>
-                
-                <tr>
-                    <th scope="row">邮件主题</th>
-                    <td>
-                        <label>
-                            <input type="radio" name="wpcomments_email_subject_type" value="default" <?php checked('default', $settings['subject_type']); ?> />
-                            使用默认主题格式
-                        </label>
-                        <br>
-                        <label>
-                            <input type="radio" name="wpcomments_email_subject_type" value="custom" <?php checked('custom', $settings['subject_type']); ?> />
-                            自定义主题
-                        </label>
-                        
-                        <br><br>
-                        <label for="wpcomments_email_custom_subject">自定义主题：</label>
-                        <input type="text" id="wpcomments_email_custom_subject" name="wpcomments_email_custom_subject" value="<?php echo esc_attr($settings['custom_subject']); ?>" class="regular-text" />
-                        <p class="description">可用变量：{site_name}, {post_title}, {comment_author}</p>
-                    </td>
-                </tr>
-                
-                <tr>
-                    <th scope="row">订阅管理</th>
-                    <td>
-                        <a href="<?php echo esc_url(admin_url('edit-comments.php?page=wpcomments_email_subscriptions')); ?>" class="button">管理订阅列表</a>
-                        <p class="description">查看和管理所有评论订阅</p>
-                    </td>
-                </tr>
-            </table>
-            
-            <?php submit_button('保存设置'); ?>
+
+            <?php if ($show_enable_toggle && class_exists('Wenpai_Admin_UI', false)) : ?>
+                <?php
+                \Wenpai_Admin_UI::card_open(
+                    array(
+                        'title' => __('邮件通知模块', 'wpcomments'),
+                        'icon'  => 'feedback',
+                        'tight' => true,
+                    )
+                );
+                \Wenpai_Admin_UI::row(
+                    array(
+                        'icon'         => 'feedback',
+                        'title'        => __('启用评论邮件通知', 'wpcomments'),
+                        'tip'          => __('开启后，站点可向管理员推送新评论提醒，并允许评论者订阅后续回复通知。', 'wpcomments'),
+                        'desc'         => $enable_locked ? __('由多站点网络管理员统一控制', 'wpcomments') : '',
+                        'control_html' => $subs_btn . WPComments_Suite_Integration::switch_html(
+                            array(
+                                'id'       => 'wpcomments-wpcomments_enable_email_notification',
+                                'name'     => 'wpcomments_enable_email_notification',
+                                'checked'  => $enable_checked,
+                                'disabled' => $enable_locked,
+                            )
+                        ),
+                    )
+                );
+                \Wenpai_Admin_UI::card_close();
+                ?>
+            <?php endif; ?>
+
+            <div id="wpcomments-email-options-card" class="wenpai-stack"<?php echo (!$show_enable_toggle || $enable_checked) ? '' : ' hidden'; ?>>
+                <?php
+                if (class_exists('Wenpai_Admin_UI', false)) {
+                    \Wenpai_Admin_UI::card_open(
+                        array(
+                            'title' => __('通知与订阅规则', 'wpcomments'),
+                            'icon'  => 'settings',
+                        )
+                    );
+                }
+                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                    array(
+                        'id'           => 'wpcomments-email-admin-notification',
+                        'label'        => __('管理员新评论提醒', 'wpcomments'),
+                        'tip'          => __('有新评论提交时向指定管理员邮箱发送提醒邮件。', 'wpcomments'),
+                        'type'         => 'toggle',
+                        'control_html' => WPComments_Suite_Integration::switch_html(
+                            array(
+                                'id'      => 'wpcomments-email-admin-notification',
+                                'name'    => 'wpcomments_email_admin_notification',
+                                'checked' => !empty($settings['admin_notification']),
+                            )
+                        ),
+                    )
+                );
+                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                    array(
+                        'id'           => 'wpcomments_email_admin_email',
+                        'label'        => __('管理员接收邮箱', 'wpcomments'),
+                        'desc'         => __('留空使用网站默认管理员邮箱。', 'wpcomments'),
+                        'type'         => 'email',
+                        'control_html' => '<input type="email" id="wpcomments_email_admin_email" name="wpcomments_email_admin_email" value="' . esc_attr((string) $settings['admin_email']) . '">',
+                    )
+                );
+                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                    array(
+                        'id'           => 'wpcomments-email-default-subscribe',
+                        'label'        => __('默认勾选回复订阅', 'wpcomments'),
+                        'tip'          => __('开启后，前台评论表单中的「有人回复时邮件通知我」复选框默认选中。', 'wpcomments'),
+                        'type'         => 'toggle',
+                        'control_html' => WPComments_Suite_Integration::switch_html(
+                            array(
+                                'id'      => 'wpcomments-email-default-subscribe',
+                                'name'    => 'wpcomments_email_default_subscribe',
+                                'checked' => !empty($settings['default_subscribe']),
+                            )
+                        ),
+                    )
+                );
+                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                    array(
+                        'id'           => 'wpcomments-email-gdpr-enabled',
+                        'label'        => __('隐私协议同意复选框', 'wpcomments'),
+                        'tip'          => __('开启后，提交评论前须勾选隐私政策同意项（GDPR 合规辅助）。', 'wpcomments'),
+                        'type'         => 'toggle',
+                        'control_html' => WPComments_Suite_Integration::switch_html(
+                            array(
+                                'id'      => 'wpcomments-email-gdpr-enabled',
+                                'name'    => 'wpcomments_email_gdpr_enabled',
+                                'checked' => !empty($settings['gdpr_enabled']),
+                            )
+                        ),
+                    )
+                );
+                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                    array(
+                        'id'           => 'wpcomments_email_privacy_url',
+                        'label'        => __('隐私政策页面地址', 'wpcomments'),
+                        'tip'          => __('隐私协议同意复选框中展示的完整链接地址。', 'wpcomments'),
+                        'type'         => 'url',
+                        'control_html' => '<input type="url" id="wpcomments_email_privacy_url" name="wpcomments_email_privacy_url" value="' . esc_attr((string) $settings['privacy_url']) . '">',
+                    )
+                );
+                if (class_exists('Wenpai_Admin_UI', false)) {
+                    \Wenpai_Admin_UI::card_close();
+
+                    \Wenpai_Admin_UI::card_open(
+                        array(
+                            'title' => __('发件人与邮件主题', 'wpcomments'),
+                            'icon'  => 'info',
+                        )
+                    );
+                }
+                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                    array(
+                        'id'           => 'wpcomments_email_from_email',
+                        'label'        => __('发件人邮箱', 'wpcomments'),
+                        'desc'         => __('留空使用 WordPress 默认发件人邮箱。', 'wpcomments'),
+                        'type'         => 'email',
+                        'control_html' => '<input type="email" id="wpcomments_email_from_email" name="wpcomments_email_from_email" value="' . esc_attr((string) $settings['from_email']) . '">',
+                    )
+                );
+                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                    array(
+                        'id'           => 'wpcomments_email_from_name',
+                        'label'        => __('发件人名称', 'wpcomments'),
+                        'desc'         => __('留空使用当前网站名称。', 'wpcomments'),
+                        'control_html' => '<input type="text" id="wpcomments_email_from_name" name="wpcomments_email_from_name" value="' . esc_attr((string) $settings['from_name']) . '">',
+                    )
+                );
+
+                $subject_control = class_exists('Wenpai_Admin_UI', false)
+                    ? \Wenpai_Admin_UI::seg_radio_html(
+                        array(
+                            'name'  => 'wpcomments_email_subject_type',
+                            'value' => (string) $settings['subject_type'],
+                            'items' => array(
+                                'default' => __('默认格式', 'wpcomments'),
+                                'custom'  => __('自定义主题', 'wpcomments'),
+                            ),
+                        )
+                    )
+                    : '<label><input type="radio" name="wpcomments_email_subject_type" value="default"' . checked('default', $settings['subject_type'], false) . '> ' . esc_html__('默认格式', 'wpcomments') . '</label>'
+                        . ' <label><input type="radio" name="wpcomments_email_subject_type" value="custom"' . checked('custom', $settings['subject_type'], false) . '> ' . esc_html__('自定义主题', 'wpcomments') . '</label>';
+
+                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                    array(
+                        'label'        => __('回复邮件主题模式', 'wpcomments'),
+                        'tip'          => __('选择使用默认标题模板，或自定义评论回复提醒邮件主题。', 'wpcomments'),
+                        'type'         => 'radio',
+                        'control_html' => $subject_control,
+                    )
+                );
+                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                    array(
+                        'id'           => 'wpcomments_email_custom_subject',
+                        'row_id'       => 'wpcomments-custom-subject-row',
+                        'hidden'       => 'custom' !== $settings['subject_type'],
+                        'label'        => __('自定义邮件主题', 'wpcomments'),
+                        'desc'         => __('可用变量：{site_name}、{post_title}、{comment_author}', 'wpcomments'),
+                        'control_html' => '<input type="text" id="wpcomments_email_custom_subject" name="wpcomments_email_custom_subject" value="' . esc_attr((string) $settings['custom_subject']) . '">',
+                    )
+                );
+                if (class_exists('Wenpai_Admin_UI', false)) {
+                    \Wenpai_Admin_UI::card_close();
+                }
+                ?>
+            </div>
+
+            <?php if (class_exists('Wenpai_Admin_UI', false)) : ?>
+                <div class="wenpai-row">
+                    <?php
+                    \Wenpai_Admin_UI::button(
+                        array(
+                            'label'   => __('保存设置', 'wpcomments'),
+                            'variant' => 'primary',
+                            'type'    => 'submit',
+                        )
+                    );
+                    ?>
+                </div>
+            <?php else : ?>
+                <?php submit_button(__('保存设置', 'wpcomments')); ?>
+            <?php endif; ?>
         </form>
         <?php
     }
@@ -405,7 +512,9 @@ class WPComments_Email_Notification {
             $spam_url = $moderation_links['spam_url'];
             $delete_url = $moderation_links['delete_url'];
             $delete_label = $moderation_links['delete_label'];
-            $settings_url = admin_url('options-general.php?page=wpcomments-settings&tab=email');
+            $settings_url = class_exists(__NAMESPACE__ . '\\WPComments_Suite_Integration')
+                ? WPComments_Suite_Integration::settings_url(array('tab' => 'notifications'))
+                : admin_url('options-general.php?page=wpcomments-settings&tab=notifications');
             
             include $template_path;
             return ob_get_clean();
@@ -637,8 +746,9 @@ class WPComments_Email_Notification {
     }
     
     public function admin_init() {
-        // 处理在独立页面保存设置
-        $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
+        // 主设置页的通知标签由 WPComments_Settings::handle_form_submission() 统一处理；
+        // 这里仅兼容独立页 wpcomments-email-settings 的提交。
+        $page = sanitize_key((string) filter_input(INPUT_GET, 'page', FILTER_UNSAFE_RAW));
         if ('wpcomments-email-settings' === $page) {
             if (isset($_POST['wpcomments_email_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['wpcomments_email_nonce'])), 'wpcomments_email_settings')) {
                 $this->save_settings();
@@ -652,42 +762,11 @@ class WPComments_Email_Notification {
                 exit;
             }
         }
-
-        // 处理在主设置页面（通知标签页）中保存设置
-        if ('wpcomments-settings' === $page) {
-            $tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : '';
-            if ($tab === 'notifications' && isset($_POST['wpcomments_email_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['wpcomments_email_nonce'])), 'wpcomments_email_settings')) {
-                $this->save_settings();
-                wp_safe_redirect(add_query_arg(array(
-                    'page' => 'wpcomments-settings',
-                    'tab' => 'notifications',
-                    'settings-updated' => 'true'
-                ), admin_url('options-general.php')));
-                exit;
-            }
-        }
     }
 
     public function enqueue_admin_scripts($hook) {
-        if (strpos($hook, 'wpcomments') !== false) {
-            // 样式与脚本
-            wp_enqueue_style('wpcomments-admin', WPCOMMENTS_URL . 'assets/css/admin.css', array(), self::VERSION);
-            wp_enqueue_script('wpcomments-admin', WPCOMMENTS_URL . 'assets/js/admin.js', array('jquery'), self::VERSION, true);
-
-            // 本地化数据，确保统一的状态提示和环境信息
-            wp_localize_script('wpcomments-admin', 'wpcomments', array(
-                'nonce' => wp_create_nonce('wpcomments_admin_nonce'),
-                'ajaxurl' => admin_url('admin-ajax.php'),
-                'plugin_url' => WPCOMMENTS_URL,
-                'assets_url' => WPCOMMENTS_URL . 'assets/',
-                'is_network_admin' => is_network_admin() ? '1' : '0',
-                'is_multisite' => is_multisite() ? '1' : '0',
-            ));
-
-            wp_localize_script('wpcomments-admin', 'wpcomments_l10n', array(
-                'settings_saved' => __('设置已成功保存。', 'wpcomments')
-            ));
-        }
+        unset($hook);
+        // 站点设置页由 WPComments_Settings 通过 Wenpai_Admin_Loader 统一加载资源。
     }
     
     public function enqueue_frontend_scripts() {

@@ -22,7 +22,7 @@ if git rev-parse --verify "$base" >/dev/null 2>&1; then
         git diff --name-only --diff-filter=ACMR "$base"...HEAD
         git diff --name-only --diff-filter=ACMR
         git diff --cached --name-only --diff-filter=ACMR
-    } | grep -E '\.php$' | grep -Ev '^(tests|vendor|build|docs|\.github)/' | LC_ALL=C sort -u)
+    } | grep -E '\.php$' | grep -Ev '^(tests|vendor|build|docs|\.github|lib)/' | LC_ALL=C sort -u)
     for file in "${changed[@]}"; do
         grep -Fxq "$file" "$manifest" || { printf 'FAIL: changed release PHP is missing from %s: %s
 ' "$manifest" "$file" >&2; exit 1; }

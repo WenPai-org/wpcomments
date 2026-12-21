@@ -53,6 +53,7 @@ class WPComments_Bootstrap {
         }
 
         $this->load_dependencies();
+        WPComments_Suite_Integration::init();
         $this->feature_settings = $this->get_feature_settings();
         
         $comments_disabled = !empty($this->feature_settings['comments_disabled']);
@@ -74,6 +75,7 @@ class WPComments_Bootstrap {
      */
     private function load_dependencies(): void {
         $core_files = [
+            'class-wpcomments-suite-integration.php',
             'class-wpcomments-settings.php',
             'class-wpcomments-network-settings.php',
         ];

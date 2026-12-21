@@ -13,6 +13,8 @@ parameters:
         - templates
     bootstrapFiles:
         - tests/phpstan-bootstrap.php
+    scanDirectories:
+        - lib/wenpai-admin-ui/php
     excludePaths:
         analyse:
             - build
