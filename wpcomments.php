@@ -1,11 +1,11 @@
 <?php
 /**
- * Plugin Name:  WenPai Comments
- * Description:  Modular comment controls and moderation tools for WordPress.
+ * Plugin Name:  文派评论
+ * Description:  文派评论（WPComments）：模块化 WordPress 评论治理与审核增强插件，提供常用回复、防垃圾规则与批量清理工具。
  * Version:      2.0.0
  * Plugin URI:   https://wpcy.com/wpcomments
- * Author:       WPComments.com
- * Author URI:   https://wpcy.com/
+ * Author:       文派开源
+ * Author URI:   https://wpcy.com
  * Text Domain:  wpcomments
  * Requires at least: 5.9
  * Tested up to: 7.2
