@@ -47,20 +47,18 @@ trait WPComments_Network_Tabs_Primary_Trait
             )
         ) . ('' !== $lock_toggle ? ' ' . $lock_toggle : '');
 
-        if (class_exists('Wenpai_Admin_UI', false)) {
-            $args = array(
-                'icon'         => $icon,
-                'title'        => $title,
+        unset($icon);
+        $field_row_html = WPComments_Suite_Integration::field_row_html(
+            array(
+                'id'           => 'wpcomments-net-' . sanitize_key($name),
+                'label'        => $title,
+                'tip'          => $tip,
+                'desc'         => $desc,
+                'type'         => 'toggle',
                 'control_html' => $control_html,
-            );
-            if ('' !== $tip) {
-                $args['tip'] = $tip;
-            }
-            if ('' !== $desc) {
-                $args['desc'] = $desc;
-            }
-            \Wenpai_Admin_UI::row($args);
-        }
+            )
+        );
+        echo $field_row_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
     }
 
     /**
@@ -154,7 +152,6 @@ trait WPComments_Network_Tabs_Primary_Trait
                     array(
                         'title' => __('网络控制模式', 'wpcomments'),
                         'icon'  => 'server',
-                        'tight' => true,
                     )
                 );
             }
@@ -268,7 +265,6 @@ trait WPComments_Network_Tabs_Primary_Trait
                     array(
                         'title' => __('网络默认评论控制', 'wpcomments'),
                         'icon'  => 'settings',
-                        'tight' => true,
                     )
                 );
             }
@@ -358,7 +354,6 @@ trait WPComments_Network_Tabs_Primary_Trait
                     array(
                         'title' => __('互动与举报开关', 'wpcomments'),
                         'icon'  => 'sparkle',
-                        'tight' => true,
                     )
                 );
             }
