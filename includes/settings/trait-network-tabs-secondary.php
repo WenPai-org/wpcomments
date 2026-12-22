@@ -39,7 +39,6 @@ trait WPComments_Network_Tabs_Secondary_Trait
                     array(
                         'title' => __('网络审核与运营模块', 'wpcomments'),
                         'icon'  => 'tools',
-                        'tight' => true,
                     )
                 );
             }
@@ -113,7 +112,6 @@ trait WPComments_Network_Tabs_Secondary_Trait
                     array(
                         'title' => __('网络邮件通知', 'wpcomments'),
                         'icon'  => 'feedback',
-                        'tight' => true,
                     )
                 );
             }
