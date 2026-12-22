@@ -2,11 +2,12 @@
 /**
  * Plugin Name:  文派评论
  * Description:  文派评论（WPComments）：模块化 WordPress 评论治理与审核增强插件，提供常用回复、防垃圾规则与批量清理工具。
- * Version:      2.0.0
+ * Version:      2.0.1
  * Plugin URI:   https://wpcy.com/comments
  * Author:       文派开源
  * Author URI:   https://wpcy.com
  * Text Domain:  wpcomments
+ * Domain Path:  /languages
  * Requires at least: 5.9
  * Tested up to: 7.2
  * Requires PHP: 7.4
@@ -24,7 +25,7 @@ if (!defined("WPINC")) {
     die();
 }
 
-define("WPCOMMENTS_VERSION", "2.0.0");
+define("WPCOMMENTS_VERSION", "2.0.1");
 define("WPCOMMENTS_DB_VERSION", "3");
 define("WPCOMMENTS_PLUGIN_FILE", __FILE__);
 define("WPCOMMENTS_URL", plugin_dir_url(__FILE__));
@@ -39,6 +40,7 @@ if (!defined("WPCOMMENTS_IS_NETWORK")) {
 add_action("plugins_loaded", __NAMESPACE__ . "\init");
 add_action("plugins_loaded", __NAMESPACE__ . "\load_textdomain");
 add_action("init", __NAMESPACE__ . "\maybe_upgrade_database", 5);
+add_action("admin_init", __NAMESPACE__ . "\maybe_upgrade_database", 5);
 add_action("admin_init", __NAMESPACE__ . '\register_general_settings_field');
 add_action("wpcomments_reinit_features", __NAMESPACE__ . '\reinit_features');
 add_filter('comment_form_submit_field', __NAMESPACE__ . '\add_comment_context_nonce', 5);
@@ -396,7 +398,9 @@ function wpcomments_create_reports_table(): bool
 function maybe_upgrade_database(): void
 {
     if ((string) get_option("wpcomments_db_version", "") !== WPCOMMENTS_DB_VERSION) {
-        wpcomments_create_reports_table();
+        if (wpcomments_create_reports_table() && function_exists("wp_next_scheduled")) {
+            wpcomments_schedule_cleanup();
+        }
     }
 }
 
@@ -418,6 +422,19 @@ function initialize_new_site($site): void
 }
 
 /**
+ * Clear all WPComments scheduled Cron hooks for the current site.
+ */
+function clear_scheduled_hooks(): void
+{
+    wp_clear_scheduled_hook("wpcomments_cleanup_reports");
+    wp_clear_scheduled_hook("wpcomments_reinit_features");
+    if (function_exists("wp_unschedule_hook")) {
+        wp_unschedule_hook("wpcomments_cleanup_reports");
+        wp_unschedule_hook("wpcomments_reinit_features");
+    }
+}
+
+/**
  * Remove scheduled jobs without deleting comments, options, or reports.
  *
  * @param bool $network_wide Whether the plugin is network deactivated.
@@ -425,15 +442,15 @@ function initialize_new_site($site): void
 function deactivate_wpcomments($network_wide): void
 {
     if (is_multisite() && $network_wide) {
-        foreach (get_sites(["fields" => "ids"]) as $site_id) {
+        foreach (get_sites(["fields" => "ids", "number" => 0]) as $site_id) {
             switch_to_blog((int) $site_id);
-            wp_clear_scheduled_hook("wpcomments_cleanup_reports");
+            clear_scheduled_hooks();
             restore_current_blog();
         }
         return;
     }
 
-    wp_clear_scheduled_hook("wpcomments_cleanup_reports");
+    clear_scheduled_hooks();
 }
 
 /**

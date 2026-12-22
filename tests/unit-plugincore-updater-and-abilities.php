@@ -9,7 +9,7 @@
 
 define( 'ABSPATH', '/tmp/wp/' );
 define( 'WENPAI_CORE_UNIT_TEST', true );
-define( 'WPCOMMENTS_VERSION', '2.0.0' );
+define( 'WPCOMMENTS_VERSION', '2.0.1' );
 define( 'WPCOMMENTS_DB_VERSION', '3' );
 define( 'WPCOMMENTS_PATH', dirname( __DIR__ ) . '/' );
 define( 'WPCOMMENTS_IS_NETWORK', false );
@@ -278,7 +278,8 @@ $GLOBALS['wpc_pc_is_admin'] = true;
 $assert( true === call_user_func( $ab['permission_callback'] ), 'wpcomments/status allows manage_options admin' );
 
 $status = call_user_func( $ab['execute_callback'], array() );
-$assert( 'wpcomments' === ( $status['plugin'] ?? '' ) && '2.0.0' === ( $status['version'] ?? '' ), 'wpcomments/status returns plugin and version' );
+$assert( '2.0.1' === \WPComments_Updater::VERSION, 'WPComments_Updater::VERSION matches 2.0.1' );
+$assert( 'wpcomments' === ( $status['plugin'] ?? '' ) && '2.0.1' === ( $status['version'] ?? '' ), 'wpcomments/status returns plugin and version' );
 $assert( '' !== ( $status['kit_version'] ?? '' ) && '' !== ( $status['core_version'] ?? '' ), 'wpcomments/status returns kit and core versions' );
 $assert( true === ( $status['updater_via_plugincore'] ?? false ), 'wpcomments/status reports updater_via_plugincore=true' );
 $assert( true === ( $status['features']['frequently_replies_enabled'] ?? false ) && true === ( $status['features']['role_badge_enabled'] ?? false ), 'wpcomments/status returns non-secret feature flags' );

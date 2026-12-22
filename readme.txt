@@ -3,7 +3,7 @@ Contributors: wenpai
 Tags: comments
 Requires at least: 5.9
 Tested up to: 7.2
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 License: GPLv2 or later
 Requires PHP: 7.4
 
@@ -63,13 +63,13 @@ Yes! Network administrators can control comment settings for individual sites th
 
 ## Changelog
 
-### Unreleased
+### 2.0.1
 
-* Align feature loading with saved site and network settings.
-* Repair the report table schema, frontend report action, throttling, and retention cleanup.
-* Repair character limiter assets and settings, role badges, and administrator email notifications.
-* Add storage initialization for new multisite sites and clear scheduled cleanup on deactivation.
-* Preserve plugin data on uninstall unless deletion is explicitly enabled.
+* Add `Domain Path: /languages` header and rebuild the complete `languages/wpcomments.pot` translation template.
+* Clear both `wpcomments_cleanup_reports` and `wpcomments_reinit_features` scheduled hooks on single-site and multisite deactivation and uninstall.
+* Unconditionally purge `wpcomments_*` and updater transients on uninstall while preserving comments, settings, and report records unless data deletion is explicitly enabled.
+* Align feature loading with saved site and network settings, and verify lazy `dbDelta` report-table schema upgrades on `init` and `admin_init`.
+* Repair the report table schema, frontend report action, throttling, retention cleanup, character limiter assets, role badges, and administrator email notifications.
 * Harden request validation, output escaping, and large subscription-list queries.
 
 ### 2.0.0
