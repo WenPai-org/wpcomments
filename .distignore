@@ -13,3 +13,10 @@
 /phpcs.xml.dist
 /phpcs.release.xml.dist
 /phpstan.neon.dist
+/.forgejo
+/scripts
+/AGENTS.md
+/README.md
+/CHANGELOG.md
+/SECURITY.md
+/wenpai-plugin.json
