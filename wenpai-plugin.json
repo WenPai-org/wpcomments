@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "slug": "wpcomments",
+  "name_zh": "文派评论",
+  "name_en": "WPComments",
+  "tagline_zh": "模块化 WordPress 评论治理与审核增强插件，提供评论开关、字数限制、常用回复、角色徽章、评论举报与多站点统筹。",
+  "tier": "A",
+  "brand_style": "wenpai",
+  "channel": "wenpai",
+  "multisite_profile": "M1",
+  "lifecycle": "active",
+  "version": "2.0.1",
+  "requires_wp": "5.9",
+  "tested_wp": "7.2",
+  "requires_php": "7.4",
+  "urls": {
+    "home": "https://wpcy.com/comments",
+    "docs": "https://wpcy.com/document",
+    "support": "https://meta.cyberforums.com/c/wenpai-org/2"
+  },
+  "affiliated_plugins": [
+    "wp-china-yes",
+    "wpavatar",
+    "wpcaptcha"
+  ],
+  "include_paths": [
+    "wpcomments.php",
+    "uninstall.php",
+    "readme.txt",
+    "license.txt",
+    "assets",
+    "build",
+    "includes",
+    "languages",
+    "lib",
+    "modules",
+    "src",
+    "templates"
+  ]
+}
