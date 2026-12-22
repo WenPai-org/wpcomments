@@ -23,9 +23,11 @@ if ( ! function_exists( 'wpcomments_clear_scheduled_hooks_for_blog' ) ) {
     function wpcomments_clear_scheduled_hooks_for_blog() {
         wp_clear_scheduled_hook( 'wpcomments_cleanup_reports' );
         wp_clear_scheduled_hook( 'wpcomments_reinit_features' );
+        wp_clear_scheduled_hook( 'wenpai_core_usage_beacon_wpcomments' );
         if ( function_exists( 'wp_unschedule_hook' ) ) {
             wp_unschedule_hook( 'wpcomments_cleanup_reports' );
             wp_unschedule_hook( 'wpcomments_reinit_features' );
+            wp_unschedule_hook( 'wenpai_core_usage_beacon_wpcomments' );
         }
     }
 }
@@ -260,6 +262,11 @@ $wpcomments_option_keys = array(
     'wpcomments_email_from_name',
     'wpcomments_email_subject_type',
     'wpcomments_email_custom_subject',
+    'wpcomments_ms_store',
+    'wpcomments_telemetry_opt_in',
+    '_wpcomments_demo_backup',
+    '_wpcomments_demo_state',
+    '_wpcomments_demo_stats',
 );
 
 // Network-level keys (site_option)
@@ -268,6 +275,8 @@ $wpcomments_network_keys = array(
     'wpcomments_network_enforce',
     'wpcomments_network_controlled_options',
     'wpcomments_allow_site_override',
+    'wpcomments_ms_store',
+    'wenpai_core_hide_subsite_menu_wpcomments',
 
     // Network-enforced mirrors (stored as site_option with same keys)
     'wpcomments_disable_comments',

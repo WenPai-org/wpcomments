@@ -360,9 +360,12 @@ trait WPComments_Settings_Tabs_Extra_Trait
 
         \Wenpai_Admin_UI::help_page(
             array(
-                'slug'        => 'wpcomments',
-                'whitelabel'  => $whitelabel,
-                'quick_links' => $quick_links,
+                'slug'             => 'wpcomments',
+                'whitelabel'       => $whitelabel,
+                'quick_links'      => $quick_links,
+                'telemetry_opt_in' => class_exists(__NAMESPACE__ . '\\WPComments_Telemetry', false)
+                    ? WPComments_Telemetry::help_page_config($display)
+                    : array(),
                 'groups'      => $groups,
                 'diagnostics' => array(
                     'title'     => __('环境与支持信息', 'wpcomments'),

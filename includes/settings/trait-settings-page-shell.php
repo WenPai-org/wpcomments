@@ -167,8 +167,20 @@ trait WPComments_Settings_Page_Shell_Trait
             }
         }
 
+        if (class_exists(__NAMESPACE__ . '\\Demo\\DemoFixtures', false)) {
+            $demo_notice = \WPComments\Demo\DemoFixtures::active_notice();
+            if (is_array($demo_notice)) {
+                \Wenpai_Admin_UI::notice($demo_notice);
+            }
+        }
+
         if ('help' === $active_tab) {
             return;
+        }
+
+        if (class_exists(__NAMESPACE__ . '\\WPComments_Multisite_UI', false)) {
+            $tab_keys = WPComments_Multisite_Store::TAB_KEY_GROUPS[$active_tab] ?? array();
+            WPComments_Multisite_UI::render_scope_banner(false, $tab_keys, $active_tab);
         }
 
         $comments_disabled = (bool) WPComments_Suite_Integration::effective_setting('wpcomments_disable_comments', false);
@@ -255,7 +267,10 @@ trait WPComments_Settings_Page_Shell_Trait
             $desc      = '' !== $desc ? $desc . ' · ' . $lock_note : $lock_note;
         }
 
-        $control_html = $extra_html . WPComments_Suite_Integration::switch_html(
+        $badge_html   = class_exists(__NAMESPACE__ . '\\WPComments_Multisite_UI', false)
+            ? WPComments_Multisite_UI::provenance_badge_html($option_name)
+            : '';
+        $control_html = $badge_html . $extra_html . WPComments_Suite_Integration::switch_html(
             array(
                 'id'       => 'wpcomments-' . sanitize_key($option_name),
                 'name'     => $option_name,

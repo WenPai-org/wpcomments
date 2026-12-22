@@ -49,10 +49,12 @@ final class WPComments_Suite_Integration
             return;
         }
 
-        // Standard kit v0.15.0 diagnostics hook (D-54) plus compatibility alias.
-        add_filter('wenpai_site_diagnostics', array(__CLASS__, 'filter_site_diagnostics'));
-        add_filter('wenpai_admin_ui_site_diagnostics', array(__CLASS__, 'filter_site_diagnostics'));
-        add_filter('wpcy_service_status', array(__CLASS__, 'filter_service_status'), 10, 2);
+        if (class_exists(__NAMESPACE__ . '\\WPComments_Telemetry', false)) {
+            WPComments_Telemetry::init();
+        }
+        add_filter('wenpai_site_diagnostics', array(__CLASS__, 'filter_site_diagnostics'), 20);
+        add_filter('wenpai_admin_ui_site_diagnostics', array(__CLASS__, 'filter_site_diagnostics'), 20);
+        add_filter('wpcy_service_status', array(__CLASS__, 'filter_service_status'), 20, 2);
 
         if (function_exists('add_action')) {
             add_action('admin_init', array(__CLASS__, 'register_plugin_links'), 5);
@@ -100,15 +102,7 @@ final class WPComments_Suite_Integration
     /**
      * Resolve brand display settings through `wenpai_plugin_display`.
      *
-     * @return array{
-     *     brand: string,
-     *     plugin_name: string,
-     *     menu_label: string,
-     *     homepage_url: string,
-     *     docs_url: string,
-     *     feedback_url: string,
-     *     whitelabel: bool
-     * }
+     * @return array<string, mixed>
      */
     public static function display(): array
     {
@@ -249,13 +243,7 @@ final class WPComments_Suite_Integration
     /**
      * Summarize active WPComments mode and enabled modules.
      *
-     * @return array{
-     *     comments_disabled: bool,
-     *     enabled_count: int,
-     *     total_count: int,
-     *     enabled_labels: string[],
-     *     pending_count: int
-     * }
+     * @return array<string, mixed>
      */
     public static function runtime_summary(): array
     {
@@ -323,12 +311,16 @@ final class WPComments_Suite_Integration
             );
         }
 
-        $entries['wpcomments'] = array(
-            'slug'        => 'wpcomments',
-            'label'       => $display['brand'],
-            'plugin_name' => $display['plugin_name'],
-            'version'     => defined('WPCOMMENTS_VERSION') ? (string) WPCOMMENTS_VERSION : '',
-            'summary'     => $status_text,
+        $prev = isset($entries['wpcomments']) && is_array($entries['wpcomments']) ? $entries['wpcomments'] : array();
+        $entries['wpcomments'] = array_merge(
+            $prev,
+            array(
+                'slug'        => 'wpcomments',
+                'label'       => $display['brand'],
+                'plugin_name' => $display['plugin_name'],
+                'version'     => defined('WPCOMMENTS_VERSION') ? (string) WPCOMMENTS_VERSION : '',
+                'summary'     => $status_text,
+            )
         );
 
         return $entries;
@@ -445,16 +437,7 @@ final class WPComments_Suite_Integration
     /**
      * Render a kit two-column field row (.wenpai-field.field.wenpai-field--row) without form-table.
      *
-     * @param array{
-     *     id?: string,
-     *     label: string,
-     *     control_html: string,
-     *     tip?: string,
-     *     desc?: string,
-     *     row_id?: string,
-     *     hidden?: bool,
-     *     type?: string
-     * } $args Field row arguments.
+     * @param array<string, mixed> $args Field row arguments.
      * @return string
      */
     public static function field_row_html(array $args): string

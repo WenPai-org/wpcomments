@@ -67,7 +67,11 @@ trait WPComments_Network_Persistence_Trait
 
                 update_site_option('wpcomments_network_enabled', $network_enabled);
                 update_site_option('wpcomments_network_enforce', $network_enforce);
-                update_site_option('wpcomments_network_controlled_options', $controlled_options);
+                if (array_key_exists('_wenpai_hide_subsite_menu', $request)) {
+                    $hide_val = in_array(strtolower(trim((string) $request['_wenpai_hide_subsite_menu'])), array('1', 'true', 'yes', 'on'), true);
+                    WPComments_Multisite_Store::set_subsite_menu_hidden($hide_val);
+                }
+                WPComments_Multisite_Store::set_locked_keys($controlled_options);
                 break;
 
             case 'basic':
@@ -128,6 +132,32 @@ trait WPComments_Network_Persistence_Trait
             case 'notifications':
                 update_site_option('wpcomments_enable_email_notification', !empty($request['wpcomments_enable_email_notification']));
                 break;
+        }
+
+        if (class_exists(__NAMESPACE__ . '\\WPComments_Multisite_Store', false)) {
+            $mirror = array();
+            foreach (array_keys(WPComments_Multisite_Store::defaults()) as $mkey) {
+                $sentinel = '__wpcomments_missing__';
+                $mval = get_site_option($mkey, $sentinel);
+                if ($sentinel !== $mval) {
+                    $mirror[$mkey] = $mval;
+                }
+            }
+            if (!empty($mirror)) {
+                WPComments_Multisite_Store::save_network_values($mirror);
+            }
+            if (isset($request['_wenpai_lock_scope'])) {
+                $scope = sanitize_key((string) $request['_wenpai_lock_scope']);
+                if (isset(WPComments_Multisite_Store::TAB_KEY_GROUPS[$scope])) {
+                    $group_keys = WPComments_Multisite_Store::TAB_KEY_GROUPS[$scope];
+                    $submitted  = isset($request['_wenpai_locked_keys'])
+                        ? array_map('sanitize_key', (array) $request['_wenpai_locked_keys'])
+                        : array();
+                    $scoped = array_values(array_intersect($group_keys, $submitted));
+                    $other  = array_values(array_diff(WPComments_Multisite_Store::get_locked_keys(), $group_keys));
+                    WPComments_Multisite_Store::set_locked_keys(array_merge($other, $scoped));
+                }
+            }
         }
 
         wp_safe_redirect(

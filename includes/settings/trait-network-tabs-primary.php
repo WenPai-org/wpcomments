@@ -35,6 +35,9 @@ trait WPComments_Network_Tabs_Primary_Trait
         bool $disabled = false,
         string $desc = ''
     ): void {
+        $lock_toggle = class_exists(__NAMESPACE__ . '\\WPComments_Multisite_UI', false)
+            ? WPComments_Multisite_UI::network_lock_toggle_html($name, $disabled)
+            : '';
         $control_html = WPComments_Suite_Integration::switch_html(
             array(
                 'id'       => 'wpcomments-net-' . sanitize_key($name),
@@ -42,7 +45,7 @@ trait WPComments_Network_Tabs_Primary_Trait
                 'checked'  => $checked,
                 'disabled' => $disabled,
             )
-        );
+        ) . ('' !== $lock_toggle ? ' ' . $lock_toggle : '');
 
         if (class_exists('Wenpai_Admin_UI', false)) {
             $args = array(
@@ -171,6 +174,13 @@ trait WPComments_Network_Tabs_Primary_Trait
                 false,
                 __('开启后将隐藏所有子站点的独立设置页。', 'wpcomments')
             );
+            if (class_exists('Wenpai_Admin_UI', false) && method_exists('Wenpai_Admin_UI', 'network_hide_subsite_menu_row')) {
+                \Wenpai_Admin_UI::network_hide_subsite_menu_row(
+                    array(
+                        'checked' => class_exists(__NAMESPACE__ . '\\WPComments_Multisite_Store', false) && WPComments_Multisite_Store::is_subsite_menu_hidden(),
+                    )
+                );
+            }
             if (class_exists('Wenpai_Admin_UI', false)) {
                 \Wenpai_Admin_UI::card_close();
 
@@ -250,6 +260,7 @@ trait WPComments_Network_Tabs_Primary_Trait
         <form method="post" action="<?php echo esc_url(network_admin_url('edit.php?action=wpcomments_network_settings')); ?>" id="wpcomments-basic-form" class="wenpai-stack">
             <?php wp_nonce_field('wpcomments_network_settings_nonce'); ?>
             <input type="hidden" name="tab" value="basic">
+            <input type="hidden" name="_wenpai_lock_scope" value="basic">
 
             <?php
             if (class_exists('Wenpai_Admin_UI', false)) {
@@ -339,6 +350,7 @@ trait WPComments_Network_Tabs_Primary_Trait
         <form method="post" action="<?php echo esc_url(network_admin_url('edit.php?action=wpcomments_network_settings')); ?>" id="wpcomments-features-form" class="wenpai-stack">
             <?php wp_nonce_field('wpcomments_network_settings_nonce'); ?>
             <input type="hidden" name="tab" value="features">
+            <input type="hidden" name="_wenpai_lock_scope" value="features">
 
             <?php
             if (class_exists('Wenpai_Admin_UI', false)) {

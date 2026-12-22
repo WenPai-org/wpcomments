@@ -1,0 +1,156 @@
+{
+  "name": "wpcomments",
+  "title": "文派评论（WPComments）模块化评论治理快速配置教程",
+  "plugin": "wpcomments",
+  "preset": "tutorial",
+  "wpAdminPath": "options-general.php?page=wpcomments-settings&tab=basic",
+  "readyWait": 800,
+  "setup": [
+    {
+      "waitFor": ".wenpai-app",
+      "timeout": 10000
+    }
+  ],
+  "shots": [
+    {
+      "name": "basic-controls",
+      "title": "按需开关站点评论与前端表单校验",
+      "caption": "在基础设置页签中，可一键停用全站评论入口，或按需启用前端表单校验、私密评论与字数上下限保护。",
+      "do": [
+        {
+          "waitFor": "#wpcomments-basic-form",
+          "timeout": 10000
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": "#wpcomments-wpcomments_disable_comments",
+          "label": "按需一键停用全站评论表单与写入接口"
+        },
+        {
+          "n": 2,
+          "sel": "#wpcomments-wpcomments_enable_validation",
+          "label": "开启表单必填校验与垃圾外链拦截"
+        },
+        {
+          "n": 3,
+          "sel": "#wpcomments-wpcomments_enable_comment_limiter",
+          "label": "限制单条评论最小与最大字符数"
+        }
+      ]
+    },
+    {
+      "name": "features-and-reporting",
+      "title": "配置用户角色徽章与不当评论举报转审",
+      "caption": "切换至功能增强页签，为认证成员展示角色徽章，并设置评论累计举报自动转为待审核的阈值与冷却时间。",
+      "do": [
+        {
+          "click": "a[href*=\"tab=features\"]"
+        },
+        {
+          "waitFor": "#wpcomments-features-form",
+          "timeout": 10000
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": "#wpcomments-wpcomments_enable_role_badge",
+          "label": "在评论者昵称旁展示站点角色标识"
+        },
+        {
+          "n": 2,
+          "sel": "#wpcomments-wpcomments_enable_report_comments",
+          "label": "开启访客不当评论举报与自动转审保护"
+        },
+        {
+          "n": 3,
+          "sel": "#wpcomments-report-threshold",
+          "label": "设定累计举报达到多少次后自动移入待审核"
+        }
+      ]
+    },
+    {
+      "name": "management-tools",
+      "title": "启用常用回复模板与审核运营工具",
+      "caption": "在管理工具页签按需启用常用回复短语、待审核批量清理、审核修订记录、评论置顶与备案合规辅助。",
+      "do": [
+        {
+          "click": "a[href*=\"tab=management\"]"
+        },
+        {
+          "waitFor": "#wpcomments-management-form",
+          "timeout": 10000
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": "#wpcomments-wpcomments_enable_frequently_replies",
+          "label": "开启常用回复模板并在审核评论时一键插入"
+        },
+        {
+          "n": 2,
+          "sel": "#wpcomments-wpcomments_enable_moderation_info",
+          "label": "记录评论编辑历史与审核修订状态"
+        },
+        {
+          "n": 3,
+          "sel": "#wpcomments-wpcomments_enable_sticky_comments",
+          "label": "支持将重点官方答复固定在评论区顶部"
+        }
+      ],
+      "masks": [
+        {
+          "sel": "input[name=\"wpcomments_email_admin_email\"]",
+          "style": "blur"
+        },
+        {
+          "sel": "input[name=\"wpcomments_email_from_email\"]",
+          "style": "blur"
+        }
+      ]
+    },
+    {
+      "name": "help-and-privacy",
+      "title": "默认关闭的匿名统计开关与文派文档中心",
+      "caption": "帮助与支持页提供不含个人数据的环境摘要，匿名统计严格默认关闭，官方文档链接统一指向文派文档中心。",
+      "do": [
+        {
+          "click": "a[href*=\"tab=help\"]"
+        },
+        {
+          "waitFor": "[data-wenpai-telemetry-card=\"1\"]",
+          "timeout": 10000
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": "[data-wenpai-telemetry-card=\"1\"]",
+          "label": "匿名使用情况统计默认关闭，由站点管理员按需开启"
+        },
+        {
+          "n": 2,
+          "sel": "a[href*=\"wpcy.com/document\"]",
+          "label": "打开文派官方文档查阅评论治理配置说明"
+        },
+        {
+          "n": 3,
+          "sel": "#wpcy-synergy",
+          "label": "查看与文派叶子、文派头像及文派验证的协同说明"
+        }
+      ]
+    }
+  ]
+}
