@@ -1,3 +1,4 @@
+includes/class-wpcomments-abilities.php
 includes/class-wpcomments-bootstrap.php
 includes/class-wpcomments-core.php
 includes/class-wpcomments-email-notification.php

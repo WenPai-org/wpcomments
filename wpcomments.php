@@ -59,10 +59,14 @@ add_action(
 );
 
 require_once WPCOMMENTS_PATH . "includes/class-wpcomments-bootstrap.php";
+require_once WPCOMMENTS_PATH . "includes/class-wpcomments-abilities.php";
 require_once WPCOMMENTS_PATH . "includes/class-wpcomments-updater.php";
 
 if (is_readable(WPCOMMENTS_PATH . "lib/wenpai-admin-ui/php/load.php")) {
     require_once WPCOMMENTS_PATH . "lib/wenpai-admin-ui/php/load.php";
+}
+if (is_readable(WPCOMMENTS_PATH . "lib/wenpai-admin-ui/core/load.php")) {
+    require_once WPCOMMENTS_PATH . "lib/wenpai-admin-ui/core/load.php";
 }
 
 /**
@@ -74,6 +78,7 @@ if (is_readable(WPCOMMENTS_PATH . "lib/wenpai-admin-ui/php/load.php")) {
 function init(): void
 {
     \WPComments\WPComments_Bootstrap::get_instance()->init();
+    \WPComments\WPComments_Abilities::register_hooks();
     // Updater class is deliberately global (unqualified in this namespaced
     // file) so it can be shared verbatim across WenPai plugins.
     new \WPComments_Updater( plugin_basename( WPCOMMENTS_PLUGIN_FILE ), WPCOMMENTS_VERSION );

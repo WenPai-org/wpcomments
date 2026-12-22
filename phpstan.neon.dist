@@ -15,6 +15,7 @@ parameters:
         - tests/phpstan-bootstrap.php
     scanDirectories:
         - lib/wenpai-admin-ui/php
+        - lib/wenpai-admin-ui/core
     excludePaths:
         analyse:
             - build
