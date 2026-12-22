@@ -31,6 +31,7 @@ trait WPComments_Network_Tabs_Secondary_Trait
         <form method="post" action="<?php echo esc_url(network_admin_url('edit.php?action=wpcomments_network_settings')); ?>" id="wpcomments-management-form" class="wenpai-stack">
             <?php wp_nonce_field('wpcomments_network_settings_nonce'); ?>
             <input type="hidden" name="tab" value="management">
+            <input type="hidden" name="_wenpai_lock_scope" value="management">
 
             <?php
             if (class_exists('Wenpai_Admin_UI', false)) {
@@ -104,6 +105,7 @@ trait WPComments_Network_Tabs_Secondary_Trait
         <form method="post" action="<?php echo esc_url(network_admin_url('edit.php?action=wpcomments_network_settings')); ?>" id="wpcomments-notifications-form" class="wenpai-stack">
             <?php wp_nonce_field('wpcomments_network_settings_nonce'); ?>
             <input type="hidden" name="tab" value="notifications">
+            <input type="hidden" name="_wenpai_lock_scope" value="notifications">
 
             <?php
             if (class_exists('Wenpai_Admin_UI', false)) {

@@ -52,5 +52,6 @@ php tests/unit-uninstall-multisite.php >/dev/null
 php tests/unit-plugincore-updater-and-abilities.php >/dev/null
 php tests/unit-admin-ui-and-hooks.php >/dev/null
 php tests/unit-w2-16-release-hygiene.php >/dev/null
+php tests/unit-golden-template-v0162.php
 
 printf 'PASS: static contracts\n'

@@ -137,6 +137,9 @@ class WPComments_Settings
         if (!current_user_can('manage_options')) {
             return;
         }
+        if (class_exists(__NAMESPACE__ . '\\WPComments_Multisite_Store', false) && WPComments_Multisite_Store::should_hide_subsite_menu()) {
+            return;
+        }
 
         $display = WPComments_Suite_Integration::display();
 
@@ -305,6 +308,28 @@ class WPComments_Settings
                 'default'           => false,
             )
         );
+
+        if (class_exists(__NAMESPACE__ . '\\WPComments_Multisite_Store', false)) {
+            foreach (array_keys(WPComments_Multisite_Store::defaults()) as $opt_key) {
+                add_filter('pre_update_option_' . $opt_key, array(__CLASS__, 'preserve_locked_option'), 10, 3);
+            }
+        }
+    }
+
+    /**
+     * Block subsite overwrites of network-locked option keys on options.php saves.
+     *
+     * @param mixed  $value     Submitted new value.
+     * @param mixed  $old_value Previous stored value.
+     * @param string $option    Option key.
+     * @return mixed
+     */
+    public static function preserve_locked_option($value, $old_value, string $option)
+    {
+        if (class_exists(__NAMESPACE__ . '\\WPComments_Multisite_Store', false)) {
+            return WPComments_Multisite_Store::enforce_subsite_save($value, $old_value, $option);
+        }
+        return $value;
     }
 
 
@@ -315,37 +340,18 @@ class WPComments_Settings
      */
     private function get_network_controlled_options(): array
     {
-        if (!is_multisite()) {
-            return array();
+        if (class_exists(__NAMESPACE__ . '\\WPComments_Multisite_Store', false)) {
+            return WPComments_Multisite_Store::get_locked_keys();
         }
-        $raw = get_site_option('wpcomments_network_controlled_options', array());
-        if (!is_array($raw)) {
-            $raw = array_filter(array_map('trim', explode(',', (string) $raw)));
-        }
-        return array_values(array_map('strval', $raw));
+        return array();
     }
 
-    /**
-     * Check whether an option is locked by multisite network settings.
-     *
-     * @param string $option_name Option name.
-     * @return bool
-     */
     private function is_option_network_locked(string $option_name): bool
     {
-        if (!is_multisite()) {
-            return false;
+        if (class_exists(__NAMESPACE__ . '\\WPComments_Multisite_Store', false)) {
+            return WPComments_Multisite_Store::is_key_locked($option_name);
         }
-
-        $network_enabled = (bool) get_site_option('wpcomments_network_enabled', 1);
-        $network_enforce = (bool) get_site_option('wpcomments_network_enforce', 0);
-        $allow_override  = (bool) get_site_option('wpcomments_allow_site_override', true);
-
-        if ($network_enforce || !$allow_override) {
-            return true;
-        }
-
-        return $network_enabled && in_array($option_name, $this->get_network_controlled_options(), true);
+        return false;
     }
 
     /**

@@ -1,3 +1,6 @@
+includes/Demo/DemoCatalog.php
+includes/Demo/DemoCliCommand.php
+includes/Demo/DemoFixtures.php
 includes/class-wpcomments-abilities.php
 includes/class-wpcomments-bootstrap.php
 includes/class-wpcomments-core.php
@@ -5,10 +8,13 @@ includes/class-wpcomments-email-notification.php
 includes/class-wpcomments-frequently-replies.php
 includes/class-wpcomments-moderation-info.php
 includes/class-wpcomments-modules.php
+includes/class-wpcomments-multisite-store.php
+includes/class-wpcomments-multisite-ui.php
 includes/class-wpcomments-network-settings.php
 includes/class-wpcomments-settings.php
 includes/class-wpcomments-subscriptions-table.php
 includes/class-wpcomments-suite-integration.php
+includes/class-wpcomments-telemetry.php
 includes/class-wpcomments-updater.php
 includes/modules/class-module-comment-limiter.php
 includes/modules/class-module-delete-pending.php

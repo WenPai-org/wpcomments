@@ -197,6 +197,9 @@ class WPComments_Network_Settings
             );
         }
 
+        if (class_exists(__NAMESPACE__ . '\\WPComments_Multisite_UI', false)) {
+            WPComments_Multisite_UI::render_scope_banner(true, array(), $active_tab);
+        }
         $this->render_tab_content($active_tab);
 
         if (class_exists('Wenpai_Admin_Shell', false)) {
@@ -298,6 +301,9 @@ class WPComments_Network_Settings
      */
     public static function get_effective_setting($setting_name, $default = false)
     {
+        if (class_exists(__NAMESPACE__ . '\\WPComments_Multisite_Store', false)) {
+            return WPComments_Multisite_Store::read_effective_option((string) $setting_name, $default);
+        }
         if (!is_multisite()) {
             return get_option($setting_name, $default);
         }

@@ -54,6 +54,10 @@ class WPComments_Bootstrap {
 
         $this->load_dependencies();
         WPComments_Suite_Integration::init();
+        WPComments_Telemetry::init();
+        if (is_multisite()) {
+            WPComments_Multisite_Store::register_cleanup_hook();
+        }
         $this->feature_settings = $this->get_feature_settings();
         
         $comments_disabled = !empty($this->feature_settings['comments_disabled']);
@@ -75,9 +79,15 @@ class WPComments_Bootstrap {
      */
     private function load_dependencies(): void {
         $core_files = [
+            'class-wpcomments-multisite-store.php',
+            'class-wpcomments-multisite-ui.php',
+            'class-wpcomments-telemetry.php',
             'class-wpcomments-suite-integration.php',
             'class-wpcomments-settings.php',
             'class-wpcomments-network-settings.php',
+            'Demo/DemoCatalog.php',
+            'Demo/DemoFixtures.php',
+            'Demo/DemoCliCommand.php',
         ];
 
         foreach ($core_files as $file) {

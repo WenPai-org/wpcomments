@@ -261,6 +261,11 @@ require_once WPCOMMENTS_PATH . 'lib/wenpai-admin-ui/php/load.php';
 wenpai_admin_ui_boot();
 wenpai_admin_ui_complete();
 
+require_once WPCOMMENTS_PATH . 'lib/wenpai-admin-ui/core/load.php';
+if (function_exists('wenpai_plugin_core_boot')) { wenpai_plugin_core_boot(); }
+require_once WPCOMMENTS_PATH . 'includes/class-wpcomments-multisite-store.php';
+require_once WPCOMMENTS_PATH . 'includes/class-wpcomments-multisite-ui.php';
+require_once WPCOMMENTS_PATH . 'includes/class-wpcomments-telemetry.php';
 require_once WPCOMMENTS_PATH . 'includes/class-wpcomments-suite-integration.php';
 require_once WPCOMMENTS_PATH . 'includes/class-wpcomments-network-settings.php';
 require_once WPCOMMENTS_PATH . 'includes/class-wpcomments-settings.php';

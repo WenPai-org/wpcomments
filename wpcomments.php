@@ -80,6 +80,9 @@ if (is_readable(WPCOMMENTS_PATH . "lib/wenpai-admin-ui/core/load.php")) {
 function init(): void
 {
     \WPComments\WPComments_Bootstrap::get_instance()->init();
+    if (defined('WP_CLI') && WP_CLI && class_exists('WP_CLI')) {
+        \WP_CLI::add_command('wpcomments demo', '\WPComments\Demo\DemoCliCommand');
+    }
     \WPComments\WPComments_Abilities::register_hooks();
     // Updater class is deliberately global (unqualified in this namespaced
     // file) so it can be shared verbatim across WenPai plugins.
@@ -113,8 +116,6 @@ function is_network_wide(string $plugin_file): bool
     return is_plugin_active_for_network(plugin_basename($plugin_file));
 }
 
-// 这些功能已合并到 WPComments_Core 类中
-
 /**
  * Load plugin textdomain
  */
@@ -126,7 +127,6 @@ function load_textdomain(): void
         \load_textdomain('wpcomments', $mofile);
     }
 }
-
 
 /**
  * Add a nonce for WPComments-specific fields in the public comment form.
@@ -172,7 +172,6 @@ function verify_comment_context_nonce(): bool
         'wpcomments_comment_context'
     );
 }
-
 
 /**
  * Reject forged WPComments-specific public fields before WordPress inserts a comment.
@@ -295,7 +294,6 @@ function activate_wpcomments($network_wide): void
         wpcomments_schedule_cleanup();
     }
 }
-
 
 /**
  * Return the current site's reports table after validating the identifier.
@@ -426,11 +424,11 @@ function initialize_new_site($site): void
  */
 function clear_scheduled_hooks(): void
 {
-    wp_clear_scheduled_hook("wpcomments_cleanup_reports");
-    wp_clear_scheduled_hook("wpcomments_reinit_features");
-    if (function_exists("wp_unschedule_hook")) {
-        wp_unschedule_hook("wpcomments_cleanup_reports");
-        wp_unschedule_hook("wpcomments_reinit_features");
+    foreach (["wpcomments_cleanup_reports", "wpcomments_reinit_features", "wenpai_core_usage_beacon_wpcomments"] as $hook) {
+        wp_clear_scheduled_hook($hook);
+        if (function_exists("wp_unschedule_hook")) {
+            wp_unschedule_hook($hook);
+        }
     }
 }
 
