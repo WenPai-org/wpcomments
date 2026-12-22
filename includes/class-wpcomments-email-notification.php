@@ -158,7 +158,7 @@ class WPComments_Email_Notification {
                         )
                     );
                 }
-                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                $field_row_html = WPComments_Suite_Integration::field_row_html(
                     array(
                         'id'           => 'wpcomments-email-admin-notification',
                         'label'        => __('管理员新评论提醒', 'wpcomments'),
@@ -173,7 +173,8 @@ class WPComments_Email_Notification {
                         ),
                     )
                 );
-                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                echo $field_row_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                $field_row_html = WPComments_Suite_Integration::field_row_html(
                     array(
                         'id'           => 'wpcomments_email_admin_email',
                         'label'        => __('管理员接收邮箱', 'wpcomments'),
@@ -182,7 +183,8 @@ class WPComments_Email_Notification {
                         'control_html' => '<input type="email" id="wpcomments_email_admin_email" name="wpcomments_email_admin_email" value="' . esc_attr((string) $settings['admin_email']) . '">',
                     )
                 );
-                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                echo $field_row_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                $field_row_html = WPComments_Suite_Integration::field_row_html(
                     array(
                         'id'           => 'wpcomments-email-default-subscribe',
                         'label'        => __('默认勾选回复订阅', 'wpcomments'),
@@ -197,7 +199,8 @@ class WPComments_Email_Notification {
                         ),
                     )
                 );
-                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                echo $field_row_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                $field_row_html = WPComments_Suite_Integration::field_row_html(
                     array(
                         'id'           => 'wpcomments-email-gdpr-enabled',
                         'label'        => __('隐私协议同意复选框', 'wpcomments'),
@@ -212,7 +215,8 @@ class WPComments_Email_Notification {
                         ),
                     )
                 );
-                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                echo $field_row_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                $field_row_html = WPComments_Suite_Integration::field_row_html(
                     array(
                         'id'           => 'wpcomments_email_privacy_url',
                         'label'        => __('隐私政策页面地址', 'wpcomments'),
@@ -221,6 +225,7 @@ class WPComments_Email_Notification {
                         'control_html' => '<input type="url" id="wpcomments_email_privacy_url" name="wpcomments_email_privacy_url" value="' . esc_attr((string) $settings['privacy_url']) . '">',
                     )
                 );
+                echo $field_row_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
                 if (class_exists('Wenpai_Admin_UI', false)) {
                     \Wenpai_Admin_UI::card_close();
 
@@ -231,7 +236,7 @@ class WPComments_Email_Notification {
                         )
                     );
                 }
-                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                $field_row_html = WPComments_Suite_Integration::field_row_html(
                     array(
                         'id'           => 'wpcomments_email_from_email',
                         'label'        => __('发件人邮箱', 'wpcomments'),
@@ -240,7 +245,8 @@ class WPComments_Email_Notification {
                         'control_html' => '<input type="email" id="wpcomments_email_from_email" name="wpcomments_email_from_email" value="' . esc_attr((string) $settings['from_email']) . '">',
                     )
                 );
-                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                echo $field_row_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                $field_row_html = WPComments_Suite_Integration::field_row_html(
                     array(
                         'id'           => 'wpcomments_email_from_name',
                         'label'        => __('发件人名称', 'wpcomments'),
@@ -248,6 +254,7 @@ class WPComments_Email_Notification {
                         'control_html' => '<input type="text" id="wpcomments_email_from_name" name="wpcomments_email_from_name" value="' . esc_attr((string) $settings['from_name']) . '">',
                     )
                 );
+                echo $field_row_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
 
                 $subject_control = class_exists('Wenpai_Admin_UI', false)
                     ? \Wenpai_Admin_UI::seg_radio_html(
@@ -263,7 +270,7 @@ class WPComments_Email_Notification {
                     : '<label><input type="radio" name="wpcomments_email_subject_type" value="default"' . checked('default', $settings['subject_type'], false) . '> ' . esc_html__('默认格式', 'wpcomments') . '</label>'
                         . ' <label><input type="radio" name="wpcomments_email_subject_type" value="custom"' . checked('custom', $settings['subject_type'], false) . '> ' . esc_html__('自定义主题', 'wpcomments') . '</label>';
 
-                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                $field_row_html = WPComments_Suite_Integration::field_row_html(
                     array(
                         'label'        => __('回复邮件主题模式', 'wpcomments'),
                         'tip'          => __('选择使用默认标题模板，或自定义评论回复提醒邮件主题。', 'wpcomments'),
@@ -271,7 +278,8 @@ class WPComments_Email_Notification {
                         'control_html' => $subject_control,
                     )
                 );
-                echo WPComments_Suite_Integration::field_row_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                echo $field_row_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
+                $field_row_html = WPComments_Suite_Integration::field_row_html(
                     array(
                         'id'           => 'wpcomments_email_custom_subject',
                         'row_id'       => 'wpcomments-custom-subject-row',
@@ -281,6 +289,7 @@ class WPComments_Email_Notification {
                         'control_html' => '<input type="text" id="wpcomments_email_custom_subject" name="wpcomments_email_custom_subject" value="' . esc_attr((string) $settings['custom_subject']) . '">',
                     )
                 );
+                echo $field_row_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
                 if (class_exists('Wenpai_Admin_UI', false)) {
                     \Wenpai_Admin_UI::card_close();
                 }

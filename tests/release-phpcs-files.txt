@@ -18,6 +18,13 @@ includes/modules/class-module-report.php
 includes/modules/class-module-role-badge.php
 includes/modules/class-module-sticky.php
 includes/modules/class-module-validation.php
+includes/settings/trait-network-persistence.php
+includes/settings/trait-network-tabs-primary.php
+includes/settings/trait-network-tabs-secondary.php
+includes/settings/trait-settings-page-shell.php
+includes/settings/trait-settings-persistence.php
+includes/settings/trait-settings-tabs-core.php
+includes/settings/trait-settings-tabs-extra.php
 modules/class-character-limiter-module.php
 modules/class-comment-reporting-module.php
 modules/class-delete-pending-module.php
