@@ -116,7 +116,7 @@ final class WPComments_Suite_Integration
             'brand'        => __('文派评论', 'wpcomments'),
             'plugin_name'  => 'WPComments',
             'menu_label'   => __('文派评论', 'wpcomments'),
-            'homepage_url' => 'https://wpcy.com/wpcomments',
+            'homepage_url' => 'https://wpcy.com/comments',
             'docs_url'     => 'https://wpcy.com/document',
             'feedback_url' => 'https://wpcy.com/support',
             'whitelabel'   => false,

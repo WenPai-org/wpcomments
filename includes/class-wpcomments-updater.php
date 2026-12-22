@@ -28,7 +28,7 @@ class WPComments_Updater {
 
 	const VERSION         = '2.0.0';
 	const API_URL         = 'https://updates.wenpai.net/api/v1';
-	const PLUGIN_HOME_URL = 'https://wpcy.com/wpcomments';
+	const PLUGIN_HOME_URL = 'https://wpcy.com/comments';
 
 	/**
 	 * Plugin basename (`wpcomments/wpcomments.php`).

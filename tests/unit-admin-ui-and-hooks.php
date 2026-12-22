@@ -344,6 +344,31 @@ foreach ($site_tabs as $tab_name) {
     $assert(false === strpos($tab_html, 'style="'), "site tab '{$tab_name}' has zero inline style");
     if ('help' === $tab_name) {
         $assert(false !== strpos($tab_html, 'wenpai-help-page') && false !== strpos($tab_html, 'wenpai-disclosure'), 'help tab renders via Wenpai_Admin_UI::help_page()');
+        $assert(
+            false !== strpos($tab_html, 'id="wpcy-synergy"')
+                && false !== strpos($tab_html, '文派叶子')
+                && false !== strpos($tab_html, '文派头像')
+                && false !== strpos($tab_html, '为评论表单提供验证码与垃圾评论拦截防护'),
+            'help tab renders affiliated_plugins card for wp-china-yes, wpavatar, wpcaptcha'
+        );
+        $saved_filters = $GLOBALS['wpcomments_ui_test']['filters']['wenpai_plugin_display'] ?? null;
+        add_filter(
+            'wenpai_plugin_display',
+            static function ($disp) {
+                $disp['whitelabel'] = true;
+                return $disp;
+            },
+            99
+        );
+        ob_start();
+        $tab_ref->invoke($settings, 'help');
+        $wl_help_html = (string) ob_get_clean();
+        if (null === $saved_filters) {
+            unset($GLOBALS['wpcomments_ui_test']['filters']['wenpai_plugin_display']);
+        } else {
+            $GLOBALS['wpcomments_ui_test']['filters']['wenpai_plugin_display'] = $saved_filters;
+        }
+        $assert(false === strpos($wl_help_html, 'id="wpcy-synergy"'), 'help tab hides affiliated_plugins under white-label');
     }
 }
 
