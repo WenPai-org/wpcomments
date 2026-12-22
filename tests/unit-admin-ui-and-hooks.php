@@ -278,7 +278,8 @@ $assert = static function (bool $cond, string $label) use (&$failed): void {
 
 // 1. Kit version and classes loaded.
 $info = wenpai_admin_ui_info();
-$assert('0.15.0' === $info['version'], 'vendored wenpai-admin-ui boots at v0.15.0');
+$expected_kit_ver = trim((string) file_get_contents(WPCOMMENTS_PATH . 'lib/wenpai-admin-ui/VERSION'));
+$assert($expected_kit_ver === $info['version'], 'vendored wenpai-admin-ui boots at v' . $expected_kit_ver);
 $assert(class_exists('Wenpai_Admin_Shell', false) && class_exists('Wenpai_Admin_Menu', false) && class_exists('Wenpai_Admin_UI', false), 'kit core classes loaded');
 
 // 2. Ecosystem hooks registration.
