@@ -9,7 +9,7 @@
 declare(strict_types=1);
 
 define('ABSPATH', dirname(__DIR__) . '/');
-define('WPCOMMENTS_VERSION', '2.0.0');
+define('WPCOMMENTS_VERSION', '2.0.1');
 define('WPCOMMENTS_IS_NETWORK', false);
 define('WPCOMMENTS_PATH', dirname(__DIR__) . '/');
 define('WPCOMMENTS_URL', 'https://example.test/wp-content/plugins/wpcomments/');
@@ -311,7 +311,7 @@ $status_active = apply_filters('wpcy_service_status', array(), array());
 $assert('ok' === $status_active['noise']['state'] && false !== strpos($status_active['noise']['summary'], '3/12') && false !== strpos($status_active['noise']['summary'], '4 条待审核'), 'wpcy_service_status[noise] reports active modules and pending count');
 
 $diag = apply_filters('wenpai_site_diagnostics', array());
-$assert(isset($diag['wpcomments']) && '2.0.0' === $diag['wpcomments']['version'] && false !== strpos($diag['wpcomments']['summary'], '3/12'), 'wenpai_site_diagnostics reports WPComments version and module summary');
+$assert(isset($diag['wpcomments']) && '2.0.1' === $diag['wpcomments']['version'] && false !== strpos($diag['wpcomments']['summary'], '3/12'), 'wenpai_site_diagnostics reports WPComments version and module summary');
 
 $diag_alias = apply_filters('wenpai_admin_ui_site_diagnostics', array());
 $assert(isset($diag_alias['wpcomments']) && $diag_alias['wpcomments']['version'] === $diag['wpcomments']['version'], 'wenpai_admin_ui_site_diagnostics alias matches wenpai_site_diagnostics');

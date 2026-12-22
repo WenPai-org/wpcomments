@@ -1,25 +1,1712 @@
-# Copyright (C) 2024 WPComments
-# This file is distributed under the same license as the WPComments package.
+# Copyright (C) 2026 文派开源
+# This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WPComments 1.0.0\n"
+"Project-Id-Version: 文派评论 2.0.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpcomments\n"
-"POT-Creation-Date: 2024-01-01 00:00:00+00:00\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"PO-Revision-Date: 2024-MO-DA HO:MI+ZONE\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
+"POT-Creation-Date: 2026-12-22T06:56:06+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: wpcomments\n"
 
-#: wpcomments.php:378
+#. Plugin Name of the plugin
+#: wpcomments.php
+#: includes/class-wpcomments-abilities.php:119
+#: includes/class-wpcomments-suite-integration.php:116
+#: includes/class-wpcomments-suite-integration.php:118
+msgid "文派评论"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: wpcomments.php
+msgid "https://wpcy.com/comments"
+msgstr ""
+
+#. Description of the plugin
+#: wpcomments.php
+msgid "文派评论（WPComments）：模块化 WordPress 评论治理与审核增强插件，提供常用回复、防垃圾规则与批量清理工具。"
+msgstr ""
+
+#. Author of the plugin
+#: wpcomments.php
+msgid "文派开源"
+msgstr ""
+
+#. Author URI of the plugin
+#: wpcomments.php
+msgid "https://wpcy.com"
+msgstr ""
+
+#: includes/class-wpcomments-abilities.php:120
+msgid "文派评论运行状态与功能开关只读诊断工具。"
+msgstr ""
+
+#: includes/class-wpcomments-abilities.php:140
+msgid "文派评论状态诊断"
+msgstr ""
+
+#: includes/class-wpcomments-disable-mode.php:240
+msgid "This screen is disabled by the WPComments plugin."
+msgstr ""
+
+#: includes/class-wpcomments-disable-mode.php:276
 msgid "Comments are closed."
 msgstr ""
 
-#: wpcomments.php:90
-msgid "Enable Comments"
+#: includes/class-wpcomments-disable-mode.php:355
+msgid "Comments are disabled."
 msgstr ""
 
-#: wpcomments.php:91
-msgid "Allow comments on this site"
+#: includes/class-wpcomments-disable-mode.php:356
+msgid "Comments Disabled"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:111
+msgid "查看订阅列表"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:126
+msgid "邮件通知模块"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:134
+#: includes/settings/trait-network-tabs-secondary.php:120
+msgid "启用评论邮件通知"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:135
+msgid "开启后，站点可向管理员推送新评论提醒，并允许评论者订阅后续回复通知。"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:136
+#: includes/settings/trait-settings-page-shell.php:254
+#: includes/settings/trait-settings-tabs-core.php:296
+#: includes/settings/trait-settings-tabs-core.php:314
+#: includes/settings/trait-settings-tabs-core.php:325
+#: includes/settings/trait-settings-tabs-core.php:337
+msgid "由多站点网络管理员统一控制"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:156
+msgid "通知与订阅规则"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:164
+msgid "管理员新评论提醒"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:165
+msgid "有新评论提交时向指定管理员邮箱发送提醒邮件。"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:180
+msgid "管理员接收邮箱"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:181
+msgid "留空使用网站默认管理员邮箱。"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:190
+msgid "默认勾选回复订阅"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:191
+msgid "开启后，前台评论表单中的「有人回复时邮件通知我」复选框默认选中。"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:206
+msgid "隐私协议同意复选框"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:207
+msgid "开启后，提交评论前须勾选隐私政策同意项（GDPR 合规辅助）。"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:222
+msgid "隐私政策页面地址"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:223
+msgid "隐私协议同意复选框中展示的完整链接地址。"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:234
+msgid "发件人与邮件主题"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:242
+msgid "发件人邮箱"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:243
+msgid "留空使用 WordPress 默认发件人邮箱。"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:252
+msgid "发件人名称"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:253
+msgid "留空使用当前网站名称。"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:265
+#: includes/class-wpcomments-email-notification.php:270
+msgid "默认格式"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:266
+#: includes/class-wpcomments-email-notification.php:271
+msgid "自定义主题"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:275
+msgid "回复邮件主题模式"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:276
+msgid "选择使用默认标题模板，或自定义评论回复提醒邮件主题。"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:287
+msgid "自定义邮件主题"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:288
+msgid "可用变量：{site_name}、{post_title}、{comment_author}"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:304
+#: includes/class-wpcomments-email-notification.php:312
+#: includes/settings/trait-network-tabs-primary.php:230
+#: includes/settings/trait-settings-tabs-extra.php:420
+msgid "保存设置"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:418
+#: modules/class-private-comments-module.php:59
+#: wpcomments.php:190
+msgid "Security check failed."
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:432
+msgid "错误：您必须同意条款才能发送评论。请点击浏览器的返回按钮，如果您同意条款请重新提交您的评论。"
+msgstr ""
+
+#: includes/class-wpcomments-email-notification.php:720
+#: includes/settings/trait-network-persistence.php:29
+#: modules/class-delete-pending-module.php:110
+msgid "权限不足"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:36
+#: includes/class-wpcomments-frequently-replies.php:37
+#: includes/class-wpcomments-frequently-replies.php:81
+#: includes/class-wpcomments-suite-integration.php:225
+msgid "常用回复"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:82
+msgid "点击选择一个回复快速插入"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:83
+msgid "插入"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:84
+msgid "取消"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:85
+msgid "请选择一个回复进行插入"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:86
+msgid "请先添加一些回复模板"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:87
+msgid "这里"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:88
+msgid "没有找到回复模板"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:89
+msgid "搜索回复模板..."
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:90
+msgid "预览"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:91
+msgid "关闭"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:126
+#: includes/class-wpcomments-frequently-replies.php:188
+#: includes/class-wpcomments-frequently-replies.php:233
+msgid "标题"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:127
+#: includes/class-wpcomments-frequently-replies.php:197
+#: includes/class-wpcomments-frequently-replies.php:242
+msgid "内容"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:128
+#: includes/class-wpcomments-frequently-replies.php:179
+#: includes/class-wpcomments-frequently-replies.php:224
+msgid "删除"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:129
+#: includes/class-wpcomments-frequently-replies.php:216
+msgid "新回复模板"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:130
+#: includes/class-wpcomments-frequently-replies.php:175
+#: includes/class-wpcomments-frequently-replies.php:220
+msgid "切换面板"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:131
+#: includes/class-wpcomments-frequently-replies.php:191
+#: includes/class-wpcomments-frequently-replies.php:236
+msgid "输入回复模板的标题"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:132
+#: includes/class-wpcomments-frequently-replies.php:200
+#: includes/class-wpcomments-frequently-replies.php:245
+msgid "输入回复内容..."
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:133
+#: includes/class-wpcomments-frequently-replies.php:192
+#: includes/class-wpcomments-frequently-replies.php:237
+msgid "为这个回复模板起一个便于识别的名称。"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:134
+#: includes/class-wpcomments-frequently-replies.php:201
+#: includes/class-wpcomments-frequently-replies.php:246
+msgid "输入回复的具体内容，支持HTML标签。"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:135
+#: includes/class-wpcomments-frequently-replies.php:272
+msgid "保存所有回复"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:136
+msgid "保存中..."
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:137
+msgid "回复列表已保存！"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:138
+msgid "错误！"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:153
+msgid "常用回复列表"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:154
+#: includes/settings/trait-settings-page-shell.php:110
+msgid "返回设置"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:158
+msgid "管理常用回复模板"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:159
+msgid "在这里管理您的常用回复模板，可以在回复评论时快速插入预设内容。"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:171
+msgid "回复模板"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:268
+msgid "添加新回复"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:334
+msgid "回复保存成功，没有变化！"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:346
+msgid "回复保存成功！"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:355
+msgid "保存回复失败！"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:399
+#: includes/settings/trait-network-persistence.php:25
+#: modules/class-sticky-comments-module.php:67
+#: modules/class-sticky-comments-module.php:84
+msgid "安全验证失败"
+msgstr ""
+
+#: includes/class-wpcomments-frequently-replies.php:425
+msgid "自动保存成功"
+msgstr ""
+
+#: includes/class-wpcomments-moderation-info.php:47
+msgid "Date"
+msgstr ""
+
+#: includes/class-wpcomments-moderation-info.php:58
+msgid "未知用户"
+msgstr ""
+
+#. translators: 1: edit date, 2: edit time, 3: editor display name.
+#: includes/class-wpcomments-moderation-info.php:64
+#, php-format
+msgid "Edited on %1$s at %2$s, by %3$s"
+msgstr ""
+
+#. translators: 1: edit date, 2: edit time.
+#: includes/class-wpcomments-moderation-info.php:73
+#, php-format
+msgid "Edited on %1$s at %2$s"
+msgstr ""
+
+#. translators: 1: comment date, 2: comment time.
+#: includes/class-wpcomments-moderation-info.php:90
+#, php-format
+msgid "%1$s at %2$s"
+msgstr ""
+
+#: includes/class-wpcomments-moderation-info.php:198
+msgid "Show the last modified date…"
+msgstr ""
+
+#: includes/class-wpcomments-moderation-info.php:202
+msgid "After the comment (default)"
+msgstr ""
+
+#: includes/class-wpcomments-moderation-info.php:205
+msgid "Before the comment"
+msgstr ""
+
+#: includes/class-wpcomments-moderation-info.php:208
+msgid "Do not show the last modified date on front-end"
+msgstr ""
+
+#: includes/class-wpcomments-moderation-info.php:221
+msgid "Whether to display the author of the edition"
+msgstr ""
+
+#: includes/class-wpcomments-moderation-info.php:225
+msgid "Yes, display the author username"
+msgstr ""
+
+#: includes/class-wpcomments-moderation-info.php:228
+msgid "No, do not display the author username"
+msgstr ""
+
+#: includes/class-wpcomments-network-settings.php:62
+msgid "网络管理"
+msgstr ""
+
+#: includes/class-wpcomments-network-settings.php:63
+msgid "统一管理多站点网络的评论控制范围与锁定策略。"
+msgstr ""
+
+#: includes/class-wpcomments-network-settings.php:67
+#: includes/class-wpcomments-settings.php:103
+#: includes/settings/trait-network-tabs-primary.php:106
+#: includes/settings/trait-settings-page-shell.php:117
+msgid "基础设置"
+msgstr ""
+
+#: includes/class-wpcomments-network-settings.php:68
+msgid "配置网络默认评论开关与表单验证选项。"
+msgstr ""
+
+#: includes/class-wpcomments-network-settings.php:72
+#: includes/class-wpcomments-settings.php:108
+#: includes/settings/trait-network-tabs-primary.php:116
+msgid "功能增强"
+msgstr ""
+
+#: includes/class-wpcomments-network-settings.php:73
+msgid "配置网络级用户角色徽章与评论举报策略。"
+msgstr ""
+
+#: includes/class-wpcomments-network-settings.php:77
+#: includes/class-wpcomments-settings.php:113
+#: includes/settings/trait-network-tabs-primary.php:127
+msgid "管理工具"
+msgstr ""
+
+#: includes/class-wpcomments-network-settings.php:78
+msgid "配置网络级常用回复、待审清理、置顶评论与合规辅助开关。"
+msgstr ""
+
+#: includes/class-wpcomments-network-settings.php:82
+#: includes/class-wpcomments-settings.php:118
+#: includes/settings/trait-network-tabs-primary.php:137
+msgid "通知设置"
+msgstr ""
+
+#: includes/class-wpcomments-network-settings.php:83
+msgid "配置网络级评论邮件通知开关。"
+msgstr ""
+
+#: includes/class-wpcomments-network-settings.php:87
+msgid "网络概览"
+msgstr ""
+
+#: includes/class-wpcomments-network-settings.php:88
+msgid "查看当前多站点网络规模与受控选项概览。"
+msgstr ""
+
+#. translators: %s: plugin brand name
+#: includes/class-wpcomments-network-settings.php:103
+#, php-format
+msgid "%s网络设置"
+msgstr ""
+
+#: includes/class-wpcomments-network-settings.php:137
+#: includes/settings/trait-settings-page-shell.php:25
+#: includes/settings/trait-settings-persistence.php:107
+msgid "您没有足够权限访问此页面。"
+msgstr ""
+
+#: includes/class-wpcomments-network-settings.php:169
+#: includes/class-wpcomments-network-settings.php:210
+#: includes/settings/trait-settings-page-shell.php:60
+#: includes/settings/trait-settings-page-shell.php:87
+msgid "（在新标签页打开）"
+msgstr ""
+
+#: includes/class-wpcomments-network-settings.php:174
+#: includes/settings/trait-settings-page-shell.php:65
+msgid "反馈"
+msgstr ""
+
+#: includes/class-wpcomments-network-settings.php:194
+msgid "网络设置已保存。"
+msgstr ""
+
+#: includes/class-wpcomments-network-settings.php:209
+#: includes/settings/trait-settings-page-shell.php:86
+#: includes/settings/trait-settings-tabs-extra.php:270
+msgid "使用文档"
+msgstr ""
+
+#: includes/class-wpcomments-settings.php:104
+msgid "控制站点评论开关、表单校验、私密评论与字数限制。"
+msgstr ""
+
+#: includes/class-wpcomments-settings.php:109
+msgid "配置评论者角色徽章与不当评论举报规则。"
+msgstr ""
+
+#: includes/class-wpcomments-settings.php:114
+msgid "按需开启常用回复、待审清理、审核信息、置顶评论与合规辅助。"
+msgstr ""
+
+#: includes/class-wpcomments-settings.php:119
+msgid "管理新评论管理员提醒、评论回复订阅与发件信息。"
+msgstr ""
+
+#: includes/class-wpcomments-settings.php:123
+msgid "高级设置"
+msgstr ""
+
+#: includes/class-wpcomments-settings.php:124
+msgid "查看当前运行状态与卸载数据清理策略。"
+msgstr ""
+
+#: includes/class-wpcomments-settings.php:199
+#: includes/settings/trait-settings-tabs-core.php:118
+#: modules/class-private-comments-module.php:46
+#: modules/class-private-comments-module.php:151
+msgid "Keep this comment private (visible to site owners only)"
+msgstr ""
+
+#: includes/class-wpcomments-settings.php:211
+#: includes/settings/trait-settings-tabs-core.php:172
+msgid "Your comment exceeds the maximum limit allowed. Please try to reduce it."
+msgstr ""
+
+#: includes/class-wpcomments-settings.php:213
+#: includes/settings/trait-settings-tabs-core.php:163
+msgid "Your comment is below the minimum allowed limit. Please try to be more expressive."
+msgstr ""
+
+#: includes/class-wpcomments-settings.php:249
+#: includes/settings/trait-network-tabs-primary.php:336
+#: includes/settings/trait-settings-tabs-core.php:217
+msgid "举报将记录必要信息用于防刷与审核，数据保留 {days} 天。"
+msgstr ""
+
+#: includes/class-wpcomments-suite-integration.php:218
+msgid "表单验证"
+msgstr ""
+
+#: includes/class-wpcomments-suite-integration.php:219
+msgid "移除网址字段"
+msgstr ""
+
+#: includes/class-wpcomments-suite-integration.php:220
+#: includes/settings/trait-network-tabs-primary.php:298
+#: includes/settings/trait-settings-tabs-core.php:72
+#: modules/class-private-comments-module.php:24
+msgid "私密评论"
+msgstr ""
+
+#: includes/class-wpcomments-suite-integration.php:221
+#: modules/class-character-limiter-module.php:24
+msgid "字符限制"
+msgstr ""
+
+#: includes/class-wpcomments-suite-integration.php:222
+#: modules/class-role-badge-module.php:35
+msgid "角色徽章"
+msgstr ""
+
+#: includes/class-wpcomments-suite-integration.php:223
+#: modules/class-comment-reporting-module.php:24
+#: modules/class-comment-reporting-module.php:110
+#: modules/class-comment-reporting-module.php:111
+#: modules/class-comment-reporting-module.php:139
+msgid "评论举报"
+msgstr ""
+
+#: includes/class-wpcomments-suite-integration.php:224
+msgid "清理待审"
+msgstr ""
+
+#: includes/class-wpcomments-suite-integration.php:226
+msgid "审核信息"
+msgstr ""
+
+#: includes/class-wpcomments-suite-integration.php:227
+#: includes/settings/trait-network-tabs-secondary.php:71
+#: includes/settings/trait-settings-tabs-extra.php:88
+#: modules/class-sticky-comments-module.php:24
+msgid "置顶评论"
+msgstr ""
+
+#: includes/class-wpcomments-suite-integration.php:228
+msgid "公安备案辅助"
+msgstr ""
+
+#: includes/class-wpcomments-suite-integration.php:229
+msgid "邮件通知"
+msgstr ""
+
+#: includes/class-wpcomments-suite-integration.php:306
+#: includes/settings/trait-settings-tabs-extra.php:154
+#: includes/settings/trait-settings-tabs-extra.php:344
+msgid "已全站禁用评论"
+msgstr ""
+
+#: includes/class-wpcomments-suite-integration.php:309
+msgid "等"
+msgstr ""
+
+#. translators: 1: enabled module count, 2: total module count, 3: sample module names, 4: optional suffix
+#: includes/class-wpcomments-suite-integration.php:312
+#, php-format
+msgid "%1$d/%2$d 模块启用（%3$s%4$s）"
+msgstr ""
+
+#. translators: %d: total module count
+#: includes/class-wpcomments-suite-integration.php:321
+#, php-format
+msgid "0/%d 模块启用"
+msgstr ""
+
+#: includes/class-wpcomments-suite-integration.php:356
+msgid "已全站关闭评论系统与相关接口"
+msgstr ""
+
+#: includes/class-wpcomments-suite-integration.php:357
+msgid "已禁用评论"
+msgstr ""
+
+#: includes/class-wpcomments-suite-integration.php:359
+msgid "管理设置"
+msgstr ""
+
+#. translators: 1: enabled module count, 2: total module count
+#: includes/class-wpcomments-suite-integration.php:365
+#, php-format
+msgid "已启用 %1$d/%2$d 个治理模块"
+msgstr ""
+
+#. translators: %d: pending comments count
+#: includes/class-wpcomments-suite-integration.php:372
+#, php-format
+msgid " · %d 条待审核"
+msgstr ""
+
+#: includes/class-wpcomments-suite-integration.php:378
+msgid "运行中"
+msgstr ""
+
+#: includes/class-wpcomments-suite-integration.php:380
+msgid "进入设置"
+msgstr ""
+
+#: includes/class-wpcomments-suite-integration.php:385
+msgid "评论系统正常运行，尚未开启增强模块"
+msgstr ""
+
+#: includes/class-wpcomments-suite-integration.php:386
+msgid "待配置"
+msgstr ""
+
+#: includes/class-wpcomments-suite-integration.php:388
+msgid "配置模块"
+msgstr ""
+
+#. translators: %s: setting field label
+#: includes/class-wpcomments-suite-integration.php:478
+#, php-format
+msgid "查看「%s」说明"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:85
+msgid "禁用评论功能"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:86
+msgid "评论表单验证"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:87
+#: includes/settings/trait-network-tabs-primary.php:290
+#: includes/settings/trait-settings-tabs-core.php:66
+msgid "移除网站链接字段"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:88
+#: includes/settings/trait-network-tabs-primary.php:355
+#: includes/settings/trait-settings-tabs-core.php:254
+msgid "用户角色徽章"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:89
+#: modules/class-delete-pending-module.php:24
+#: modules/class-delete-pending-module.php:38
+#: modules/class-delete-pending-module.php:39
+#: modules/class-delete-pending-module.php:50
+msgid "删除待审核评论"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:90
+msgid "常用回复功能"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:91
+msgid "评论审核信息"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:92
+msgid "邮件通知功能"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:93
+msgid "私密评论功能"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:94
+#: includes/settings/trait-network-tabs-primary.php:306
+#: includes/settings/trait-settings-tabs-core.php:78
+msgid "评论字符限制"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:95
+#: includes/settings/trait-network-tabs-primary.php:363
+#: includes/settings/trait-settings-tabs-core.php:260
+msgid "评论举报系统"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:96
+#: includes/settings/trait-network-tabs-primary.php:382
+#: includes/settings/trait-settings-tabs-core.php:294
+msgid "仅登录用户可举报"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:97
+msgid "举报最小间隔（分钟）"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:98
+msgid "举报保留天数"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:99
+msgid "举报隐私提示"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:100
+msgid "置顶评论功能"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:101
+#: includes/settings/trait-network-tabs-secondary.php:79
+#: includes/settings/trait-settings-tabs-extra.php:94
+msgid "公安备案合规辅助"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:152
+msgid "网络控制模式"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:160
+msgid "启用网络级管理"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:162
+msgid "开启后，下方选中的受控选项在所有子站点强制继承网络设置，子站点本地设置被忽略。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:167
+msgid "强制使用网络设置"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:169
+msgid "开启后，子站点隐藏 WPComments 设置页面，所有评论设置完全由网络管理员统一维护。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:172
+msgid "开启后将隐藏所有子站点的独立设置页。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:179
+msgid "受控选项清单"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:181
+msgid "勾选的项目将由网络级配置统一覆盖，未勾选的项目允许子站点管理员独立配置。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:208
+msgid "全选"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:214
+msgid "取消全选"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:220
+msgid "恢复默认"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:258
+msgid "网络默认评论控制"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:266
+msgid "允许子站点覆盖网络设置"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:268
+msgid "关闭后，所有子站点将完全沿用网络配置，无法修改本地评论设置。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:273
+msgid "网络级别禁用评论功能"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:275
+msgid "开启后将在受控范围内关闭整个网络的评论系统与相关接口。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:278
+msgid "启用后将关闭前台评论与后台评论菜单。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:282
+#: includes/settings/trait-settings-tabs-core.php:60
+msgid "评论表单前端验证"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:284
+msgid "对评论表单必填项与邮箱格式进行提交前校验。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:292
+msgid "隐藏评论表单中的站点 URL 字段，减少垃圾外链。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:300
+msgid "允许访客将评论设为仅管理员可见。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:308
+msgid "限制单条评论的最小与最大字符数。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:315
+msgid "保存基础设置"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:347
+msgid "互动与举报开关"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:357
+msgid "在评论者姓名旁显示其站点角色标识。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:365
+msgid "允许用户举报不当评论，达到阈值后自动转为待审核状态。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:374
+#: includes/settings/trait-settings-tabs-core.php:276
+msgid "举报策略参数"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:383
+msgid "开启后，未登录访客无法发起举报。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:399
+#: includes/settings/trait-settings-tabs-core.php:312
+msgid "最小举报间隔（分钟）"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:400
+msgid "同一主体针对同一评论的最小举报间隔，默认 10 分钟。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:409
+#: includes/settings/trait-settings-tabs-core.php:323
+msgid "举报数据保留天数"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:410
+msgid "超过设定天数的举报记录将由每日任务自动清理。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:419
+#: includes/settings/trait-settings-tabs-core.php:334
+msgid "举报隐私提示文案"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:420
+msgid "用于前台举报按钮的悬浮提示与无障碍描述。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:421
+#: includes/settings/trait-settings-tabs-core.php:338
+msgid "支持 {days} 变量，展示时自动替换为保留天数。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-primary.php:429
+msgid "保存功能设置"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:39
+msgid "网络审核与运营模块"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:47
+#: includes/settings/trait-settings-tabs-extra.php:74
+msgid "批量清理待审核评论"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:49
+msgid "允许各站点管理员批量删除所有待审核状态的评论。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:55
+#: includes/settings/trait-settings-tabs-extra.php:66
+msgid "常用回复模板"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:57
+msgid "允许各站点在「评论 → 常用回复」维护并快速插入预设回复模板。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:63
+#: includes/settings/trait-settings-tabs-extra.php:82
+msgid "评论审核修订信息"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:65
+msgid "在后台评论列表显示修订记录与审核进度信息。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:73
+msgid "允许管理员将重要评论固定展示在评论列表顶部。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:81
+msgid "在后台评论列表显示来源 IP、端口与精确时间，并在评论写入时记录源端口。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:88
+msgid "保存管理设置"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:112
+msgid "网络邮件通知"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:122
+msgid "开启后，网络内受控站点将启用评论邮件提醒与回复订阅能力。"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:129
+msgid "保存通知设置"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:160
+msgid "网络统计"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:168
+msgid "网络站点总数"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:172
+msgid "当前站点评论数"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:176
+msgid "当前站点待审核"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:180
+msgid "网络受控选项"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:190
+msgid "网络治理状态"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:199
+msgid "网络级管理"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:200
+msgid "已开启"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:200
+msgid "已关闭"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:204
+msgid "强制锁定子站点"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:205
+msgid "已强制"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:205
+msgid "允许按项覆盖"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:208
+msgid "全网禁用评论"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:209
+msgid "已禁用"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:209
+msgid "未禁用"
+msgstr ""
+
+#: includes/settings/trait-network-tabs-secondary.php:213
+#: includes/settings/trait-settings-tabs-extra.php:180
+msgid "插件版本"
+msgstr ""
+
+#: includes/settings/trait-settings-page-shell.php:58
+msgid "帮助"
+msgstr ""
+
+#: includes/settings/trait-settings-page-shell.php:105
+msgid "帮助与支持"
+msgstr ""
+
+#: includes/settings/trait-settings-page-shell.php:151
+msgid "设置已保存。"
+msgstr ""
+
+#: includes/settings/trait-settings-page-shell.php:179
+msgid "当前已完全禁用本站评论系统，其余评论增强模块暂不生效。如需恢复，请在「基础设置」关闭禁用开关。"
+msgstr ""
+
+#. translators: %d: number of network-locked options
+#: includes/settings/trait-settings-page-shell.php:192
+#, php-format
+msgid "多站点网络管理员已锁定 %d 项评论配置，对应开关在当前站点为只读状态。"
+msgstr ""
+
+#: includes/settings/trait-settings-persistence.php:64
+msgid "最大字符数必须大于最小字符数。"
+msgstr ""
+
+#: includes/settings/trait-settings-persistence.php:124
+msgid "安全校验未通过，请刷新页面后重试。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:45
+msgid "核心开关"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:53
+msgid "完全禁用评论功能"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:54
+msgid "同时隐藏前台评论区、后台评论菜单，并关闭评论 REST API 与 XML-RPC 写入接口。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:56
+msgid "开启后将关闭全站评论入口，已有评论数据不会被删除。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:61
+msgid "提交前校验必填项与邮箱格式，并拦截包含外链的垃圾提交。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:67
+msgid "隐藏默认评论表单中的「站点」URL 输入框，减少垃圾外链。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:73
+msgid "访客可勾选将评论设为私密，仅站点管理员与编辑可见，不对公开访客展示。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:79
+msgid "约束单条评论的最少与最多字符数，避免无意义灌水或超长刷屏。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:92
+msgid "私密评论参数"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:100
+msgid "默认勾选私密选项"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:101
+msgid "开启后，评论表单中的私密评论复选框默认处于勾选状态。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:116
+msgid "复选框标签文案"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:117
+msgid "显示在前台评论表单私密复选框旁的提示文案。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:133
+msgid "字符限制参数"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:141
+msgid "最小字符数"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:142
+msgid "单条评论允许提交的最少字符数（范围 1 至 500）。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:151
+msgid "最大字符数"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:152
+msgid "单条评论允许提交的最多字符数（范围 50 至 5000，须大于最小值）。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:161
+msgid "字数不足提示"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:162
+msgid "评论字数低于最小字符数时展示给访客的提示文案。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:170
+msgid "字数超限提示"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:171
+msgid "评论字数超过最大字符数时展示给访客的提示文案。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:179
+msgid "管理员豁免限制"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:180
+msgid "开启后，站点管理员发表回复时不受字符数上下限约束。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:231
+msgid "查看举报记录"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:246
+msgid "互动与治理功能"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:255
+msgid "在评论者姓名旁显示其站点角色标识（如管理员、编辑、作者等）。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:261
+msgid "允许访客举报不当评论，达到阈值后自动转为待审核状态，并支持在评论菜单下集中处理。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:284
+msgid "自动转审阈值"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:285
+msgid "同一评论累计被举报达到此次数后，自动移入待审核列表。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:295
+msgid "开启后，未登录访客无法提交评论举报，降低恶意刷举报风险。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:313
+msgid "同一登录用户或来源 IP 连续举报之间的最短冷却时间，默认 10 分钟。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:324
+msgid "超过设定天数的历史举报记录会由每日计划任务自动清理。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-core.php:335
+msgid "用于前台「举报」按钮的悬浮提示与无障碍朗读说明。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:32
+msgid "管理常用回复"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:43
+msgid "打开清理工具"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:58
+msgid "审核与运营模块"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:67
+msgid "在「评论 → 常用回复」独立页面维护快捷短语，回复评论时可一键插入预设内容。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:69
+msgid "独立管理页位于后台「评论 → 常用回复」菜单下。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:75
+msgid "开启后在「评论 → 删除待审核评论」提供一键清空待审核评论工具。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:83
+msgid "在后台评论列表展示最后编辑时间与审核修订记录，便于团队协作核查。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:89
+msgid "允许管理员将重要评论置顶展示在文章评论列表最上方。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:95
+msgid "在后台评论列表显示来源 IP、端口与精确提交时间，并在评论写入时记录源端口。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:127
+msgid "邮件通知模块文件缺失，请重新安装插件。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:155
+msgid "模块化治理模式"
+msgstr ""
+
+#. translators: 1: enabled count, 2: total count
+#: includes/settings/trait-settings-tabs-extra.php:159
+#: includes/settings/trait-settings-tabs-extra.php:347
+#, php-format
+msgid "%1$d / %2$d 个"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:171
+msgid "运行状态"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:184
+msgid "当前模式"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:189
+#: includes/settings/trait-settings-tabs-extra.php:380
+msgid "已启用模块"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:193
+msgid "多站点网络激活"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:194
+#: includes/settings/trait-settings-tabs-extra.php:385
+msgid "是"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:194
+#: includes/settings/trait-settings-tabs-extra.php:385
+msgid "否"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:203
+msgid "卸载数据策略"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:212
+msgid "多站点卸载保护"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:213
+msgid "多站点卸载默认保留所有站点数据。仅可由运维人员在备份后通过 WPCOMMENTS_DELETE_DATA_ON_UNINSTALL 常量显式开启清理。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:220
+msgid "卸载时清理插件数据"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:221
+msgid "默认保留历史数据。开启后，删除插件将一并移除插件设置、举报表与评论扩展元数据，操作不可撤销，请先备份。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:261
+msgid "基础与模块设置"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:262
+msgid "按需开关评论表单验证、字符限制与治理功能"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:271
+msgid "查看模块说明、多站点治理与常见问题指引"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:281
+msgid "问题反馈"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:282
+msgid "提交使用异常或新功能建议"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:291
+msgid "基础配置与模块启用"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:296
+msgid "开启「完全禁用评论功能」会删除已有评论吗？"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:297
+msgid "不会。该开关仅关闭前台评论表单、后台评论菜单以及 REST API 与 XML-RPC 写入接口，数据库中的历史评论保持原样。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:300
+msgid "每个评论功能都需要全部开启吗？"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:301
+msgid "不需要。所有模块均默认按需启用，未勾选的模块不会加载对应脚本或前台样式，减少站点开销。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:304
+msgid "如何为评论启用回复邮件通知？"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:305
+msgid "进入「通知设置」标签页，开启「启用邮件通知」并配置管理员邮箱与发件人信息；已订阅列表可在「评论 → 评论订阅」中查看。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:310
+msgid "常用回复、举报与置顶"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:315
+msgid "在哪里添加和管理常用回复模板？"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:316
+msgid "在「管理工具」开启「常用回复模板」后，进入 WordPress 左侧菜单「评论 → 常用回复」独立页面创建和排序模板，审核评论时即可一键插入。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:319
+msgid "评论被举报达到阈值后会发生什么？"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:320
+msgid "系统会自动将该评论状态调整为「待审核」，并保留防刷记录，管理员可在「评论 → 评论举报」页面集中复核处理。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:325
+msgid "多站点与数据安全"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:330
+msgid "多站点环境下子站点为什么部分开关不可修改？"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:331
+msgid "当网络管理员在「网络管理 → 设置 → 文派评论」中锁定了指定选项时，子站点对应开关将展示为只读状态并以网络配置为准。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:334
+msgid "停用或卸载插件时会丢失评论配置吗？"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:335
+msgid "停用插件不会清理任何数据；卸载插件默认也保留数据，仅当你在「高级设置」主动开启卸载清理选项时才会移除插件表与配置。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:368
+msgid "环境与支持信息"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:372
+msgid "当前版本"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:376
+msgid "WordPress / PHP"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:384
+msgid "多站点环境"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:389
+msgid "提交支持工单时可复制附带，不含敏感信息。"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:397
+msgid "生态协同插件"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:404
+msgid "统一管理站点加速、更新源与诊断信息"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:405
+msgid "加速评论区用户头像加载并提供本地缓存兜底"
+msgstr ""
+
+#: includes/settings/trait-settings-tabs-extra.php:406
+msgid "为评论表单提供验证码与垃圾评论拦截防护"
+msgstr ""
+
+#: modules/class-character-limiter-module.php:28
+msgid "限制评论的最小和最大字符数"
+msgstr ""
+
+#. translators: 1: minimum characters, 2: submitted characters.
+#: modules/class-character-limiter-module.php:66
+#, php-format
+msgid "评论至少需要 %1$d 个字符，您输入了 %2$d 个字符"
+msgstr ""
+
+#. translators: 1: maximum characters, 2: submitted characters.
+#: modules/class-character-limiter-module.php:71
+#, php-format
+msgid "评论不能超过 %1$d 个字符，您输入了 %2$d 个字符"
+msgstr ""
+
+#. translators: %d: maximum permitted number of comment characters.
+#: modules/class-character-limiter-module.php:83
+#, php-format
+msgid "字符数: 0/%d"
+msgstr ""
+
+#: modules/class-character-limiter-module.php:97
+msgid "评论内容太短。"
+msgstr ""
+
+#: modules/class-character-limiter-module.php:98
+msgid "评论内容超过最大长度。"
+msgstr ""
+
+#: modules/class-comment-reporting-module.php:28
+msgid "允许用户举报不当评论"
+msgstr ""
+
+#: modules/class-comment-reporting-module.php:46
+#: modules/class-comment-reporting-module.php:102
+msgid "举报"
+msgstr ""
+
+#: modules/class-comment-reporting-module.php:47
+#: modules/class-comment-reporting-module.php:94
+msgid "举报已提交，感谢您的反馈"
+msgstr ""
+
+#: modules/class-comment-reporting-module.php:48
+msgid "举报失败，请稍后重试"
+msgstr ""
+
+#: modules/class-comment-reporting-module.php:49
+#: modules/class-comment-reporting-module.php:83
+msgid "您已经举报过这条评论"
+msgstr ""
+
+#: modules/class-comment-reporting-module.php:64
+msgid "无效的评论ID"
+msgstr ""
+
+#: modules/class-comment-reporting-module.php:69
+msgid "评论不存在"
+msgstr ""
+
+#: modules/class-comment-reporting-module.php:72
+msgid "该评论不可举报"
+msgstr ""
+
+#: modules/class-comment-reporting-module.php:77
+msgid "请登录后举报评论"
+msgstr ""
+
+#: modules/class-comment-reporting-module.php:87
+msgid "举报过于频繁，请稍后再试"
+msgstr ""
+
+#: modules/class-comment-reporting-module.php:91
+msgid "举报保存失败，请稍后再试"
+msgstr ""
+
+#: modules/class-comment-reporting-module.php:124
+msgid "Invalid WordPress database prefix."
+msgstr ""
+
+#: modules/class-comment-reporting-module.php:142
+msgid "暂无举报记录"
+msgstr ""
+
+#: modules/class-comment-reporting-module.php:146
+msgid "评论内容"
+msgstr ""
+
+#: modules/class-comment-reporting-module.php:147
+msgid "评论作者"
+msgstr ""
+
+#: modules/class-comment-reporting-module.php:148
+msgid "举报原因"
+msgstr ""
+
+#: modules/class-comment-reporting-module.php:149
+msgid "举报时间"
+msgstr ""
+
+#: modules/class-comment-reporting-module.php:150
+msgid "操作"
+msgstr ""
+
+#: modules/class-comment-reporting-module.php:159
+msgid "查看评论"
+msgstr ""
+
+#: modules/class-delete-pending-module.php:28
+msgid "批量删除所有待审核的评论"
+msgstr ""
+
+#: modules/class-delete-pending-module.php:53
+msgid "批量删除待审核评论"
+msgstr ""
+
+#. translators: %d: pending comment count.
+#: modules/class-delete-pending-module.php:54
+#, php-format
+msgid "当前有 %d 条待审核评论。"
+msgstr ""
+
+#: modules/class-delete-pending-module.php:59
+#: modules/class-delete-pending-module.php:92
+msgid "删除所有待审核评论"
+msgstr ""
+
+#: modules/class-delete-pending-module.php:66
+msgid "确定要删除所有待审核评论吗？此操作不可撤销。"
+msgstr ""
+
+#: modules/class-delete-pending-module.php:71
+msgid "删除中..."
+msgstr ""
+
+#: modules/class-delete-pending-module.php:82
+msgid "删除成功！"
+msgstr ""
+
+#: modules/class-delete-pending-module.php:85
+msgid "删除失败："
+msgstr ""
+
+#: modules/class-delete-pending-module.php:89
+msgid "请求失败，请重试。"
+msgstr ""
+
+#: modules/class-delete-pending-module.php:99
+msgid "没有待审核的评论。"
+msgstr ""
+
+#. translators: %d: deleted pending comment count.
+#: modules/class-delete-pending-module.php:131
+#, php-format
+msgid "成功删除 %d 条待审核评论"
+msgstr ""
+
+#: modules/class-gongan-beian-module.php:46
+msgid "公安备案合规助手"
+msgstr ""
+
+#: modules/class-gongan-beian-module.php:50
+msgid "记录评论的 IP、端口与精确时间，辅助中国网站合规。"
+msgstr ""
+
+#: modules/class-gongan-beian-module.php:72
+#: modules/class-gongan-beian-module.php:76
+msgid "IP & Port & Time"
+msgstr ""
+
+#: modules/class-private-comments-module.php:28
+msgid "允许用户提交仅管理员可见的私密评论"
+msgstr ""
+
+#: modules/class-private-comments-module.php:90
+msgid "Private comment (visible to site owners only)"
+msgstr ""
+
+#: modules/class-private-comments-module.php:112
+#: modules/class-private-comments-module.php:120
+#: modules/class-private-comments-module.php:138
+msgid "Private comments cannot be made public"
+msgstr ""
+
+#: modules/class-private-comments-module.php:120
+msgid "Approve"
+msgstr ""
+
+#: modules/class-private-comments-module.php:123
+msgid "Private comments cannot receive replies"
+msgstr ""
+
+#: modules/class-private-comments-module.php:123
+msgid "Reply"
+msgstr ""
+
+#: modules/class-remove-website-field-module.php:24
+msgid "移除网站字段"
+msgstr ""
+
+#: modules/class-remove-website-field-module.php:28
+msgid "从评论表单中移除网站链接字段"
+msgstr ""
+
+#: modules/class-role-badge-module.php:39
+msgid "在评论中显示用户角色徽章"
+msgstr ""
+
+#: modules/class-sticky-comments-module.php:28
+msgid "允许管理员将重要评论置顶显示"
+msgstr ""
+
+#: modules/class-sticky-comments-module.php:49
+msgid "取消置顶"
+msgstr ""
+
+#: modules/class-sticky-comments-module.php:55
+#: modules/class-sticky-comments-module.php:128
+msgid "置顶"
+msgstr ""
+
+#: modules/class-sticky-comments-module.php:71
+#: modules/class-sticky-comments-module.php:88
+msgid "您没有权限执行此操作"
+msgstr ""
+
+#: modules/class-validation-module.php:24
+msgid "评论验证"
+msgstr ""
+
+#: modules/class-validation-module.php:28
+msgid "为评论表单添加前端和后端验证"
+msgstr ""
+
+#: modules/class-validation-module.php:41
+#: modules/class-validation-module.php:58
+msgid "请输入您的姓名"
+msgstr ""
+
+#: modules/class-validation-module.php:42
+#: modules/class-validation-module.php:62
+msgid "请输入您的邮箱地址"
+msgstr ""
+
+#: modules/class-validation-module.php:43
+#: modules/class-validation-module.php:66
+msgid "请输入有效的邮箱地址"
+msgstr ""
+
+#: modules/class-validation-module.php:44
+msgid "请输入评论内容"
+msgstr ""
+
+#: modules/class-validation-module.php:54
+msgid "评论内容不能为空"
+msgstr ""
+
+#: wpcomments.php:212
+#: wpcomments.php:251
+msgid "禁用评论"
+msgstr ""
+
+#: wpcomments.php:225
+msgid "启用后将完全禁用WordPress的评论系统，包括前台显示和后台管理。"
+msgstr ""
+
+#: wpcomments.php:237
+msgid "评论功能已在网络级别被禁用，无法在此站点单独启用。"
+msgstr ""
+
+#: wpcomments.php:258
+msgid "完全禁用此站点的评论功能"
+msgstr ""
+
+#: wpcomments.php:262
+msgid "此设置由网络管理员控制。"
 msgstr ""

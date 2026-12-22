@@ -1,7 +1,207 @@
 <?php
+/**
+ * Uninstall cleanup for WPComments.
+ *
+ * Unconditionally clears all scheduled WP-Cron hooks and temporary transients
+ * across single-site and multisite installations, while preserving user comments,
+ * report records, and settings unless explicit data deletion was opted into.
+ *
+ * @package WPComments
+ */
+
 // If uninstall not called from WordPress, exit.
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
     exit;
+}
+
+if ( ! function_exists( 'wpcomments_clear_scheduled_hooks_for_blog' ) ) {
+    /**
+     * Clear all WPComments scheduled Cron hooks for the current blog.
+     *
+     * @return void
+     */
+    function wpcomments_clear_scheduled_hooks_for_blog() {
+        wp_clear_scheduled_hook( 'wpcomments_cleanup_reports' );
+        wp_clear_scheduled_hook( 'wpcomments_reinit_features' );
+        if ( function_exists( 'wp_unschedule_hook' ) ) {
+            wp_unschedule_hook( 'wpcomments_cleanup_reports' );
+            wp_unschedule_hook( 'wpcomments_reinit_features' );
+        }
+    }
+}
+
+if ( ! function_exists( 'wpcomments_delete_updater_transients' ) ) {
+    /**
+     * Clear PluginCore self-updater site transients for wpcomments.
+     *
+     * @return void
+     */
+    function wpcomments_delete_updater_transients() {
+        if ( ! function_exists( 'delete_site_transient' ) ) {
+            return;
+        }
+        $plugin_key = 'wpcomments/wpcomments.php';
+        $lat_key    = 'wenpai_upd_int_lat_' . substr( md5( $plugin_key ), 0, 16 );
+        if ( function_exists( 'get_site_transient' ) ) {
+            $latest = get_site_transient( $lat_key );
+            if ( is_array( $latest ) && ! empty( $latest['package'] ) ) {
+                delete_site_transient(
+                    'wenpai_upd_int_' . substr( hash( 'sha256', $plugin_key . '|' . (string) $latest['package'] ), 0, 20 )
+                );
+            }
+        }
+        delete_site_transient( $lat_key );
+        delete_site_transient( 'wenpai_upd_neg_' . md5( $plugin_key ) );
+        delete_site_transient( 'wenpai_upd_inf_' . md5( $plugin_key ) );
+    }
+}
+
+if ( ! function_exists( 'wpcomments_delete_blog_transients' ) ) {
+    /**
+     * Delete wpcomments_* transients for the current blog (and single-site site transients).
+     *
+     * @return void
+     */
+    function wpcomments_delete_blog_transients() {
+        global $wpdb;
+        if (
+            ! is_object( $wpdb )
+            || empty( $wpdb->options )
+            || ! method_exists( $wpdb, 'prepare' )
+            || ! method_exists( $wpdb, 'esc_like' )
+        ) {
+            return;
+        }
+
+        $transient_like      = $wpdb->esc_like( '_transient_wpcomments_' ) . '%';
+        $timeout_like        = $wpdb->esc_like( '_transient_timeout_wpcomments_' ) . '%';
+        $site_transient_like = $wpdb->esc_like( '_site_transient_wpcomments_' ) . '%';
+        $site_timeout_like   = $wpdb->esc_like( '_site_transient_timeout_wpcomments_' ) . '%';
+
+        if ( method_exists( $wpdb, 'get_col' ) && function_exists( 'delete_transient' ) ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall cleanup enumerates dynamic wpcomments_* transient keys.
+            $rows = $wpdb->get_col(
+                $wpdb->prepare(
+                    "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
+                    $transient_like
+                )
+            );
+            if ( is_array( $rows ) ) {
+                $prefix_len = strlen( '_transient_' );
+                foreach ( $rows as $option_name ) {
+                    $option_name = (string) $option_name;
+                    if ( 0 === strpos( $option_name, '_transient_wpcomments_' ) ) {
+                        delete_transient( substr( $option_name, $prefix_len ) );
+                    }
+                }
+            }
+        }
+
+        if ( ! is_multisite() && method_exists( $wpdb, 'get_col' ) && function_exists( 'delete_site_transient' ) ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Single-site uninstall cleanup enumerates site transients stored in options.
+            $site_rows = $wpdb->get_col(
+                $wpdb->prepare(
+                    "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
+                    $site_transient_like
+                )
+            );
+            if ( is_array( $site_rows ) ) {
+                $site_prefix_len = strlen( '_site_transient_' );
+                foreach ( $site_rows as $option_name ) {
+                    $option_name = (string) $option_name;
+                    if ( 0 === strpos( $option_name, '_site_transient_wpcomments_' ) ) {
+                        delete_site_transient( substr( $option_name, $site_prefix_len ) );
+                    }
+                }
+            }
+        }
+
+        if ( method_exists( $wpdb, 'query' ) ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall sweep for expired or orphaned wpcomments_* transient rows.
+            $wpdb->query(
+                $wpdb->prepare(
+                    "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
+                    $transient_like,
+                    $timeout_like,
+                    $site_transient_like,
+                    $site_timeout_like
+                )
+            );
+        }
+    }
+}
+
+if ( ! function_exists( 'wpcomments_delete_network_transients' ) ) {
+    /**
+     * Delete network-level wpcomments_* site transients on multisite installations.
+     *
+     * @return void
+     */
+    function wpcomments_delete_network_transients() {
+        global $wpdb;
+        if (
+            ! is_object( $wpdb )
+            || empty( $wpdb->sitemeta )
+            || ! method_exists( $wpdb, 'prepare' )
+            || ! method_exists( $wpdb, 'esc_like' )
+        ) {
+            return;
+        }
+
+        $site_transient_like = $wpdb->esc_like( '_site_transient_wpcomments_' ) . '%';
+        $site_timeout_like   = $wpdb->esc_like( '_site_transient_timeout_wpcomments_' ) . '%';
+
+        if ( method_exists( $wpdb, 'get_col' ) && function_exists( 'delete_site_transient' ) ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Multisite uninstall cleanup enumerates dynamic wpcomments_* site transients.
+            $meta_rows = $wpdb->get_col(
+                $wpdb->prepare(
+                    "SELECT meta_key FROM {$wpdb->sitemeta} WHERE meta_key LIKE %s",
+                    $site_transient_like
+                )
+            );
+            if ( is_array( $meta_rows ) ) {
+                $site_prefix_len = strlen( '_site_transient_' );
+                foreach ( $meta_rows as $meta_key ) {
+                    $meta_key = (string) $meta_key;
+                    if ( 0 === strpos( $meta_key, '_site_transient_wpcomments_' ) ) {
+                        delete_site_transient( substr( $meta_key, $site_prefix_len ) );
+                    }
+                }
+            }
+        }
+
+        if ( method_exists( $wpdb, 'query' ) ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Multisite uninstall sweep for expired or orphaned wpcomments_* site transient rows.
+            $wpdb->query(
+                $wpdb->prepare(
+                    "DELETE FROM {$wpdb->sitemeta} WHERE meta_key LIKE %s OR meta_key LIKE %s",
+                    $site_transient_like,
+                    $site_timeout_like
+                )
+            );
+        }
+    }
+}
+
+// Always clear scheduled WP-Cron hooks and temporary transients on uninstall.
+wpcomments_delete_updater_transients();
+if ( is_multisite() ) {
+    wpcomments_delete_network_transients();
+    $wpcomments_cron_sites = get_sites(
+        array(
+            'fields' => 'ids',
+            'number' => 0,
+        )
+    );
+    foreach ( $wpcomments_cron_sites as $wpcomments_site_id ) {
+        switch_to_blog( (int) $wpcomments_site_id );
+        wpcomments_clear_scheduled_hooks_for_blog();
+        wpcomments_delete_blog_transients();
+        restore_current_blog();
+    }
+} else {
+    wpcomments_clear_scheduled_hooks_for_blog();
+    wpcomments_delete_blog_transients();
 }
 
 // Preserve user data unless an administrator explicitly opted in before uninstall.
@@ -136,7 +336,6 @@ if ( is_multisite() ) {
         foreach ( $wpcomments_comment_meta_keys as $wpcomments_key ) {
             delete_metadata( 'comment', 0, $wpcomments_key, '', true );
         }
-        wp_clear_scheduled_hook( 'wpcomments_cleanup_reports' );
         wpcomments_drop_reports_table_for_blog();
         restore_current_blog();
     }
@@ -148,6 +347,5 @@ if ( is_multisite() ) {
     foreach ( $wpcomments_comment_meta_keys as $wpcomments_key ) {
         delete_metadata( 'comment', 0, $wpcomments_key, '', true );
     }
-    wp_clear_scheduled_hook( 'wpcomments_cleanup_reports' );
     wpcomments_drop_reports_table_for_blog();
 }

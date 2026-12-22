@@ -33,4 +33,24 @@ done
 grep -q "wpcomments_delete_data_on_uninstall" uninstall.php \
     || fail "uninstall has no explicit data deletion opt-in"
 
+grep -Eq '^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*2\.0\.1[[:space:]]*$' wpcomments.php \
+    || fail "wpcomments.php header Version is not 2.0.1"
+grep -Eq '^[[:space:]]*\*[[:space:]]*Domain Path:[[:space:]]*/languages[[:space:]]*$' wpcomments.php \
+    || fail "wpcomments.php lacks Domain Path: /languages"
+grep -Fq 'define("WPCOMMENTS_VERSION", "2.0.1");' wpcomments.php \
+    || fail "WPCOMMENTS_VERSION constant is not 2.0.1"
+grep -Eq '^Stable tag:[[:space:]]*2\.0\.1[[:space:]]*$' readme.txt \
+    || fail "readme.txt Stable tag is not 2.0.1"
+grep -Fq 'wpcomments_reinit_features' wpcomments.php \
+    || fail "wpcomments.php lacks wpcomments_reinit_features handling"
+grep -Fq 'wpcomments_reinit_features' uninstall.php \
+    || fail "uninstall.php lacks wpcomments_reinit_features cleanup"
+test -s languages/wpcomments.pot \
+    || fail "languages/wpcomments.pot is missing or empty"
+
+php tests/unit-uninstall-multisite.php >/dev/null
+php tests/unit-plugincore-updater-and-abilities.php >/dev/null
+php tests/unit-admin-ui-and-hooks.php >/dev/null
+php tests/unit-w2-16-release-hygiene.php >/dev/null
+
 printf 'PASS: static contracts\n'

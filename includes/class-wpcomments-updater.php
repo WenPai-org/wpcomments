@@ -26,7 +26,7 @@ if ( class_exists( 'WPComments_Updater' ) ) {
  */
 class WPComments_Updater {
 
-	const VERSION         = '2.0.0';
+	const VERSION         = '2.0.1';
 	const API_URL         = 'https://updates.wenpai.net/api/v1';
 	const PLUGIN_HOME_URL = 'https://wpcy.com/comments';
 
