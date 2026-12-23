@@ -33,7 +33,11 @@ final class WPComments_Telemetry {
 	 * @return void
 	 */
 	public static function init(): void {
-		self::register_suite();
+		if ( defined( 'WPINC' ) && function_exists( 'add_action' ) && function_exists( 'did_action' ) && ! did_action( 'init' ) ) {
+			add_action( 'init', array( __CLASS__, 'register_suite' ), 5 );
+		} else {
+			self::register_suite();
+		}
 		if ( self::$initialized || ! function_exists( 'add_action' ) ) {
 			return;
 		}
@@ -114,7 +118,7 @@ final class WPComments_Telemetry {
 		\WenPai\PluginCore\Ecosystem\SuiteRegistrar::register(
 			array(
 				'slug'              => 'wpcomments',
-				'name'              => __( '文派评论', 'wpcomments' ),
+				'name'              => ( function_exists( 'did_action' ) && did_action( 'init' ) ) ? __( '文派评论', 'wpcomments' ) : '文派评论',
 				'plugin_name'       => 'WPComments',
 				'version'           => defined( 'WPCOMMENTS_VERSION' ) ? (string) WPCOMMENTS_VERSION : '2.0.1',
 				'homepage_url'      => 'https://wpcy.com/comments',

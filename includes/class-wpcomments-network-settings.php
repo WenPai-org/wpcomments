@@ -44,7 +44,11 @@ class WPComments_Network_Settings
      */
     public function __construct()
     {
-        $this->init_tabs();
+        if (function_exists('did_action') && did_action('init')) {
+            $this->init_tabs();
+        } else {
+            add_action('init', array($this, 'init_tabs'), 5);
+        }
         add_action('network_admin_menu', array($this, 'add_network_admin_menu'));
         add_action('network_admin_edit_wpcomments_network_settings', array($this, 'save_network_settings'));
         add_action('admin_enqueue_scripts', array($this, 'enqueue_admin_assets'));
@@ -55,8 +59,11 @@ class WPComments_Network_Settings
      *
      * @return void
      */
-    private function init_tabs(): void
+    public function init_tabs(): void
     {
+        if (!empty($this->tabs)) {
+            return;
+        }
         $this->tabs = array(
             'network'       => array(
                 'title'       => __('网络管理', 'wpcomments'),
@@ -138,6 +145,9 @@ class WPComments_Network_Settings
         }
 
         $active_tab = sanitize_key((string) filter_input(INPUT_GET, 'tab', FILTER_UNSAFE_RAW));
+        if (empty($this->tabs)) {
+            $this->init_tabs();
+        }
         if ('' === $active_tab || !isset($this->tabs[$active_tab])) {
             $active_tab = 'network';
         }

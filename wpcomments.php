@@ -38,7 +38,7 @@ if (!defined("WPCOMMENTS_IS_NETWORK")) {
 }
 
 add_action("plugins_loaded", __NAMESPACE__ . "\init");
-add_action("plugins_loaded", __NAMESPACE__ . "\load_textdomain");
+add_action("init", __NAMESPACE__ . "\load_textdomain", 1);
 add_action("init", __NAMESPACE__ . "\maybe_upgrade_database", 5);
 add_action("admin_init", __NAMESPACE__ . "\maybe_upgrade_database", 5);
 add_action("admin_init", __NAMESPACE__ . '\register_general_settings_field');

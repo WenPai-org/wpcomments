@@ -80,7 +80,11 @@ class WPComments_Settings
             return;
         }
 
-        $this->init_tabs();
+        if (function_exists('did_action') && did_action('init')) {
+            $this->init_tabs();
+        } else {
+            add_action('init', array($this, 'init_tabs'), 5);
+        }
         add_action('admin_menu', array($this, 'add_admin_menu'));
         add_action('admin_init', array($this, 'register_settings'));
         add_action('admin_init', array($this, 'handle_form_submission'));
@@ -96,8 +100,11 @@ class WPComments_Settings
      *
      * @return void
      */
-    private function init_tabs(): void
+    public function init_tabs(): void
     {
+        if (!empty($this->tabs)) {
+            return;
+        }
         $this->tabs = array(
             'basic'         => array(
                 'title'       => __('基础设置', 'wpcomments'),
