@@ -97,7 +97,7 @@ trait WPComments_Network_Tabs_Primary_Trait
             'wpcomments_report_logged_in_only'       => __('仅登录用户可举报', 'wpcomments'),
             'wpcomments_report_min_interval'         => __('举报最小间隔（分钟）', 'wpcomments'),
             'wpcomments_report_retention_days'       => __('举报保留天数', 'wpcomments'),
-            'wpcomments_report_privacy_notice'       => __('举报隐私提示', 'wpcomments'),
+            'wpcomments_report_privacy_notice'       => __('举报合规提示', 'wpcomments'),
             'wpcomments_enable_sticky_comments'      => __('置顶评论功能', 'wpcomments'),
             'wpcomments_enable_gongan_beian'         => __('公安备案合规辅助', 'wpcomments'),
         );
@@ -423,7 +423,7 @@ trait WPComments_Network_Tabs_Primary_Trait
             $field_row_html = WPComments_Suite_Integration::field_row_html(
                 array(
                     'id'           => 'wpcomments-net-report-privacy',
-                    'label'        => __('举报隐私提示文案', 'wpcomments'),
+                    'label'        => __('举报合规提示文案', 'wpcomments'),
                     'tip'          => __('用于前台举报按钮的悬浮提示与无障碍描述。', 'wpcomments'),
                     'desc'         => __('支持 {days} 变量，展示时自动替换为保留天数。', 'wpcomments'),
                     'control_html' => '<input type="text" id="wpcomments-net-report-privacy" name="wpcomments_report_privacy_notice" value="' . esc_attr($privacy_notice) . '"' . disabled($disable_comments, true, false) . '>',

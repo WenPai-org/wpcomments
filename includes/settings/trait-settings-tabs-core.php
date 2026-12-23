@@ -115,7 +115,7 @@ trait WPComments_Settings_Tabs_Core_Trait
                         'id'           => 'wpcomments-private-label-text',
                         'label'        => __('复选框标签文案', 'wpcomments'),
                         'tip'          => __('显示在前台评论表单私密复选框旁的提示文案。', 'wpcomments'),
-                        'control_html' => '<input type="text" id="wpcomments-private-label-text" name="wpcomments_private_comment_options[label_text]" value="' . esc_attr((string) ($private_options['label_text'] ?? __('Keep this comment private (visible to site owners only)', 'wpcomments'))) . '">',
+                        'control_html' => '<input type="text" id="wpcomments-private-label-text" name="wpcomments_private_comment_options[label_text]" value="' . esc_attr((string) ($private_options['label_text'] ?? __('将此评论设为私密（仅站点管理员可见）', 'wpcomments'))) . '">',
                     )
                 );
                 echo $field_row_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
@@ -331,7 +331,7 @@ trait WPComments_Settings_Tabs_Core_Trait
                 $field_row_html = WPComments_Suite_Integration::field_row_html(
                     array(
                         'id'           => 'wpcomments-report-privacy',
-                        'label'        => __('举报隐私提示文案', 'wpcomments'),
+                        'label'        => __('举报合规提示文案', 'wpcomments'),
                         'tip'          => __('用于前台「举报」按钮的悬浮提示与无障碍朗读说明。', 'wpcomments'),
                         'desc'         => $locked_privacy
                             ? __('由多站点网络管理员统一控制', 'wpcomments')

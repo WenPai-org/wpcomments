@@ -50,10 +50,16 @@ class WPComments_Frequently_Replies {
             return;
         }
         
+        $style_deps = array();
+        if (class_exists('Wenpai_Admin_Loader', false)) {
+            \Wenpai_Admin_Loader::enqueue(array('full' => false));
+            $style_deps[] = \Wenpai_Admin_Loader::EMBED_HANDLE;
+        }
+
         wp_enqueue_style(
             'wpcomments-modern-replies-modal',
             WPCOMMENTS_URL . 'assets/css/modern-replies-modal.css',
-            array(),
+            $style_deps,
             WPCOMMENTS_VERSION
         );
         

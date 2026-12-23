@@ -206,7 +206,7 @@ class WPComments_Settings
                 'sanitize_callback' => array($this, 'sanitize_private_comment_options'),
                 'default'           => array(
                     'default_checked' => false,
-                    'label_text'      => __('Keep this comment private (visible to site owners only)', 'wpcomments'),
+                    'label_text'      => __('将此评论设为私密（仅站点管理员可见）', 'wpcomments'),
                 ),
             )
         );
@@ -305,6 +305,25 @@ class WPComments_Settings
                 )
             );
         }
+
+        register_setting(
+            $this->group_management,
+            'wpcomments_wpcy_suite_sync',
+            array(
+                'type'              => 'boolean',
+                'sanitize_callback' => array($this, 'sanitize_wpcy_gated_checkbox'),
+                'default'           => false,
+            )
+        );
+        register_setting(
+            $this->group_management,
+            'wpcomments_ai_moderation',
+            array(
+                'type'              => 'boolean',
+                'sanitize_callback' => array($this, 'sanitize_wpmind_gated_checkbox'),
+                'default'           => false,
+            )
+        );
 
         register_setting(
             $this->group_notifications,

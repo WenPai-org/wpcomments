@@ -203,8 +203,8 @@ class WPComments_Email_Notification {
                 $field_row_html = WPComments_Suite_Integration::field_row_html(
                     array(
                         'id'           => 'wpcomments-email-gdpr-enabled',
-                        'label'        => __('隐私协议同意复选框', 'wpcomments'),
-                        'tip'          => __('开启后，提交评论前须勾选隐私政策同意项（GDPR 合规辅助）。', 'wpcomments'),
+                        'label'        => __('合规协议同意复选框', 'wpcomments'),
+                        'tip'          => __('开启后，提交评论前须勾选合规协议同意项（GDPR 合规辅助）。', 'wpcomments'),
                         'type'         => 'toggle',
                         'control_html' => WPComments_Suite_Integration::switch_html(
                             array(
@@ -219,8 +219,8 @@ class WPComments_Email_Notification {
                 $field_row_html = WPComments_Suite_Integration::field_row_html(
                     array(
                         'id'           => 'wpcomments_email_privacy_url',
-                        'label'        => __('隐私政策页面地址', 'wpcomments'),
-                        'tip'          => __('隐私协议同意复选框中展示的完整链接地址。', 'wpcomments'),
+                        'label'        => __('合规说明页面地址', 'wpcomments'),
+                        'tip'          => __('合规协议同意复选框中展示的完整链接地址。', 'wpcomments'),
                         'type'         => 'url',
                         'control_html' => '<input type="url" id="wpcomments_email_privacy_url" name="wpcomments_email_privacy_url" value="' . esc_attr((string) $settings['privacy_url']) . '">',
                     )
@@ -703,7 +703,7 @@ class WPComments_Email_Notification {
         );
 
         $privacy_policy_url = $this->get_privacy_policy_url();
-        $privacy_policy = '<a target="_blank" rel="noopener noreferrer" href="' . esc_url($privacy_policy_url) . '">(隐私政策)</a>';
+        $privacy_policy = '<a target="_blank" rel="noopener noreferrer" href="' . esc_url($privacy_policy_url) . '">(合规说明)</a>';
 
         $final_gdpr_html = '<p class="comment-form-comment-subscribe"><label for="wpcomments_gdpr"><input id="wpcomments_gdpr" name="wpcomments_gdpr" type="checkbox" value="yes" required="required">' . wp_kses_post($label) . ' ' . $privacy_policy . ' <span class="required">*</span></label></p>';
 

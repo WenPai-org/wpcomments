@@ -405,6 +405,201 @@ $grouped_url = \WPComments\WPComments_Suite_Integration::settings_url();
 $assert(isset($GLOBALS['wpcomments_ui_test']['submenu_pages']['wpcomments-settings']) && 'wpcy' === $GLOBALS['wpcomments_ui_test']['submenu_pages']['wpcomments-settings']['parent'], 'Wenpai_Admin_Menu groups wpcomments-settings under wpcy when suite filter is active');
 $assert(false !== strpos($grouped_url, 'admin.php?page=wpcomments-settings'), 'grouped canonical URL switches to admin.php?page=wpcomments-settings');
 
+// 8. Wave-7 S2 dual unlock_gate() (wp-china-yes + wpmind), server-side guards, embed slimming, and Chinese private label default.
+if (!function_exists('update_option')) {
+    function update_option(string $name, $value): bool {
+        $GLOBALS['wpcomments_ui_test']['options'][$name] = $value;
+        return true;
+    }
+}
+if (!defined('WPCOMMENTS_URL')) {
+    define('WPCOMMENTS_URL', 'https://example.test/wp-content/plugins/wpcomments/');
+}
+if (!function_exists('plugins_url')) {
+    function plugins_url(string $path = '', string $plugin = ''): string {
+        return 'https://example.test/wp-content/plugins/wpcomments/' . ltrim($path, '/');
+    }
+}
+if (!function_exists('esc_attr__')) {
+    function esc_attr__(string $text, string $domain = 'default'): string {
+        return esc_attr($text);
+    }
+}
+if (!function_exists('esc_html__')) {
+    function esc_html__(string $text, string $domain = 'default'): string {
+        return esc_html($text);
+    }
+}
+if (!function_exists('wp_register_style')) {
+    function wp_register_style(string $handle, string $src = '', array $deps = array(), $ver = false): bool {
+        $GLOBALS['wpcomments_ui_test']['styles'][$handle] = array('src' => $src, 'deps' => $deps, 'enqueued' => false);
+        return true;
+    }
+}
+if (!function_exists('wp_enqueue_style')) {
+    function wp_enqueue_style(string $handle, string $src = '', array $deps = array(), $ver = false): void {
+        if (!isset($GLOBALS['wpcomments_ui_test']['styles'][$handle])) {
+            $GLOBALS['wpcomments_ui_test']['styles'][$handle] = array('src' => $src, 'deps' => $deps, 'enqueued' => false);
+        }
+        $GLOBALS['wpcomments_ui_test']['styles'][$handle]['enqueued'] = true;
+    }
+}
+if (!function_exists('wp_register_script')) {
+    function wp_register_script(string $handle, string $src = '', array $deps = array(), $ver = false, bool $footer = false): bool {
+        $GLOBALS['wpcomments_ui_test']['scripts'][$handle] = array('src' => $src, 'deps' => $deps, 'enqueued' => false);
+        return true;
+    }
+}
+if (!function_exists('wp_enqueue_script')) {
+    function wp_enqueue_script(string $handle, string $src = '', array $deps = array(), $ver = false, bool $footer = false): void {
+        if (!isset($GLOBALS['wpcomments_ui_test']['scripts'][$handle])) {
+            $GLOBALS['wpcomments_ui_test']['scripts'][$handle] = array('src' => $src, 'deps' => $deps, 'enqueued' => false);
+        }
+        $GLOBALS['wpcomments_ui_test']['scripts'][$handle]['enqueued'] = true;
+    }
+}
+if (!function_exists('wp_localize_script')) {
+    function wp_localize_script(string $handle, string $obj, array $data): bool {
+        return true;
+    }
+}
+if (!function_exists('get_admin_url')) {
+    function get_admin_url($blog_id = null, string $path = ''): string {
+        return 'https://example.test/wp-admin/' . ltrim($path, '/');
+    }
+}
+
+// 8.1 Help tab affiliated_plugins includes wpmind.
+ob_start();
+$tab_ref->invoke($settings, 'help');
+$help_s2_html = (string) ob_get_clean();
+$assert(false !== strpos($help_s2_html, '文派心思'), 'help tab affiliated_plugins includes wpmind');
+
+// 8.2 Private comment default label is localized Chinese (not hardcoded English).
+unset($GLOBALS['wpcomments_ui_test']['options']['wpcomments_private_comment_options']);
+ob_start();
+$tab_ref->invoke($settings, 'basic');
+$basic_i18n_html = (string) ob_get_clean();
+$assert(false !== strpos($basic_i18n_html, '将此评论设为私密（仅站点管理员可见）'), 'basic tab uses Chinese default label for private comments');
+$assert(false === strpos($basic_i18n_html, 'Keep this comment private (visible to site owners only)'), 'basic tab no longer defaults to hardcoded English private comment label');
+
+// 8.3 Locked state: both wp-china-yes and wpmind gates are locked and controls disabled.
+unset(
+    $GLOBALS['wpcomments_ui_test']['filters']['wenpai_is_wp-china-yes_active'],
+    $GLOBALS['wpcomments_ui_test']['filters']['wenpai_is_wp_china_yes_active'],
+    $GLOBALS['wpcomments_ui_test']['filters']['wenpai_is_wpmind_active']
+);
+add_filter('wenpai_is_wp_china_yes_active', static function () { return false; });
+add_filter('wenpai_is_wpmind_active', static function () { return false; });
+update_option('wpcomments_wpcy_suite_sync', 0);
+update_option('wpcomments_ai_moderation', 0);
+
+ob_start();
+$tab_ref->invoke($settings, 'management');
+$mgmt_locked = (string) ob_get_clean();
+$assert(false !== strpos($mgmt_locked, 'data-wenpai-unlock-gate="wp-china-yes"'), 'management tab renders wp-china-yes unlock_gate');
+$assert(false !== strpos($mgmt_locked, 'data-wenpai-unlock-gate="wpmind"'), 'management tab renders wpmind unlock_gate');
+$assert(2 <= substr_count($mgmt_locked, 'data-wenpai-unlock-state="locked"'), 'management tab renders both unlock gates in locked state');
+$assert(1 === preg_match('/id="wpcomments-wpcy-suite-sync"[^>]*disabled/', $mgmt_locked), 'management tab disables wpcomments_wpcy_suite_sync switch when locked');
+$assert(1 === preg_match('/id="wpcomments-ai-moderation"[^>]*disabled/', $mgmt_locked), 'management tab disables wpcomments_ai_moderation switch when locked');
+
+// 8.4 Server-side guard: forged POST & direct sanitize reject gated mutations and preserve old values while keeping free toggles writable.
+$save_mgmt_ref = new ReflectionMethod($settings, 'save_management_settings');
+$save_mgmt_ref->setAccessible(true);
+$save_mgmt_ref->invoke(
+    $settings,
+    array(
+        'wpcomments_enable_frequently_replies' => '1',
+        'wpcomments_wpcy_suite_sync'           => '1',
+        'wpcomments_ai_moderation'             => '1',
+    )
+);
+$assert(1 === (int) get_option('wpcomments_enable_frequently_replies', 0), 'free frequently_replies toggle stays writable when S2 gates are locked');
+$assert(0 === (int) get_option('wpcomments_wpcy_suite_sync', 0), 'server-side guard rejects forged wpcomments_wpcy_suite_sync=1 when locked');
+$assert(0 === (int) get_option('wpcomments_ai_moderation', 0), 'server-side guard rejects forged wpcomments_ai_moderation=1 when locked');
+$assert(0 === $settings->sanitize_wpcy_gated_checkbox('1'), 'sanitize_wpcy_gated_checkbox rejects 1 when locked');
+$assert(0 === $settings->sanitize_wpmind_gated_checkbox('1'), 'sanitize_wpmind_gated_checkbox rejects 1 when locked');
+
+// Preserve pre-existing true value when locked.
+update_option('wpcomments_ai_moderation', 1);
+$save_mgmt_ref->invoke($settings, array('wpcomments_ai_moderation' => '0'));
+$assert(1 === (int) get_option('wpcomments_ai_moderation', 0), 'server-side guard preserves pre-existing wpcomments_ai_moderation=1 when locked');
+
+// 8.5 Unlocked state: active filters unlock both gates, enable controls, and allow saving.
+unset(
+    $GLOBALS['wpcomments_ui_test']['filters']['wenpai_is_wp_china_yes_active'],
+    $GLOBALS['wpcomments_ui_test']['filters']['wenpai_is_wpmind_active']
+);
+add_filter('wenpai_is_wp_china_yes_active', static function () { return true; });
+add_filter('wenpai_is_wpmind_active', static function () { return true; });
+ob_start();
+$tab_ref->invoke($settings, 'management');
+$mgmt_unlocked = (string) ob_get_clean();
+$assert(2 <= substr_count($mgmt_unlocked, 'data-wenpai-unlock-state="unlocked"'), 'management tab switches both unlock gates to unlocked when active');
+$assert(false !== strpos($mgmt_unlocked, '已联动'), 'management tab displays 已联动 pill when active');
+$assert(0 === preg_match('/id="wpcomments-wpcy-suite-sync"[^>]*disabled/', $mgmt_unlocked), 'management tab enables wpcomments_wpcy_suite_sync switch when active');
+$assert(0 === preg_match('/id="wpcomments-ai-moderation"[^>]*disabled/', $mgmt_unlocked), 'management tab enables wpcomments_ai_moderation switch when active');
+
+$save_mgmt_ref->invoke(
+    $settings,
+    array(
+        'wpcomments_wpcy_suite_sync' => '1',
+        'wpcomments_ai_moderation'   => '1',
+    )
+);
+$assert(1 === (int) get_option('wpcomments_wpcy_suite_sync', 0), 'unlocked save persists wpcomments_wpcy_suite_sync=1');
+$assert(1 === (int) get_option('wpcomments_ai_moderation', 0), 'unlocked save persists wpcomments_ai_moderation=1');
+
+// 8.6 White-label hides wpcy.com and wenpai.org links inside unlock gates.
+unset(
+    $GLOBALS['wpcomments_ui_test']['filters']['wenpai_is_wp_china_yes_active'],
+    $GLOBALS['wpcomments_ui_test']['filters']['wenpai_is_wpmind_active']
+);
+add_filter('wenpai_is_wp_china_yes_active', static function () { return false; });
+add_filter('wenpai_is_wpmind_active', static function () { return false; });
+$saved_wl = $GLOBALS['wpcomments_ui_test']['filters']['wenpai_plugin_display'] ?? null;
+add_filter(
+    'wenpai_plugin_display',
+    static function ($disp) {
+        $disp['whitelabel'] = true;
+        $disp['hide_links'] = true;
+        return $disp;
+    },
+    99
+);
+ob_start();
+$tab_ref->invoke($settings, 'management');
+$mgmt_wl = (string) ob_get_clean();
+$assert(false === strpos($mgmt_wl, 'wpcy.com') && false === strpos($mgmt_wl, 'wenpai.org'), 'management tab unlock gates hide wpcy.com and wenpai.org under white-label');
+if (null === $saved_wl) {
+    unset($GLOBALS['wpcomments_ui_test']['filters']['wenpai_plugin_display']);
+} else {
+    $GLOBALS['wpcomments_ui_test']['filters']['wenpai_plugin_display'] = $saved_wl;
+}
+unset(
+    $GLOBALS['wpcomments_ui_test']['filters']['wenpai_is_wp_china_yes_active'],
+    $GLOBALS['wpcomments_ui_test']['filters']['wenpai_is_wpmind_active']
+);
+
+// 8.7 Out-of-shell slimming: edit-comments.php loads only wenpai-admin-ui-embed, never full wenpai-admin-ui CSS/JS.
+require_once WPCOMMENTS_PATH . 'includes/class-wpcomments-frequently-replies.php';
+require_once WPCOMMENTS_PATH . 'includes/class-wpcomments-moderation-info.php';
+$GLOBALS['wpcomments_ui_test']['styles']  = array();
+$GLOBALS['wpcomments_ui_test']['scripts'] = array();
+$fr = new \WPComments\WPComments_Frequently_Replies();
+$fr->enqueue_assets('edit-comments.php');
+$assert(!empty($GLOBALS['wpcomments_ui_test']['styles'][\Wenpai_Admin_Loader::EMBED_HANDLE]['enqueued']), 'frequently-replies enqueues wenpai-admin-ui-embed on edit-comments.php');
+$assert(empty($GLOBALS['wpcomments_ui_test']['styles'][\Wenpai_Admin_Loader::STYLE_HANDLE]['enqueued']), 'frequently-replies never enqueues full wenpai-admin-ui CSS on edit-comments.php');
+$assert(empty($GLOBALS['wpcomments_ui_test']['scripts'][\Wenpai_Admin_Loader::SCRIPT_HANDLE]['enqueued']), 'frequently-replies never enqueues full wenpai-admin-ui JS on edit-comments.php');
+$assert(in_array(\Wenpai_Admin_Loader::EMBED_HANDLE, $GLOBALS['wpcomments_ui_test']['styles']['wpcomments-modern-replies-modal']['deps'] ?? array(), true), 'modern-replies-modal depends on wenpai-admin-ui-embed');
+
+$GLOBALS['wpcomments_ui_test']['styles']  = array();
+$GLOBALS['wpcomments_ui_test']['scripts'] = array();
+$mi = \WPComments\WPComments_Moderation_Info::get_instance();
+$mi->enqueue_embed_assets('comment.php');
+$assert(!empty($GLOBALS['wpcomments_ui_test']['styles'][\Wenpai_Admin_Loader::EMBED_HANDLE]['enqueued']), 'moderation-info enqueues wenpai-admin-ui-embed on comment.php');
+$assert(empty($GLOBALS['wpcomments_ui_test']['styles'][\Wenpai_Admin_Loader::STYLE_HANDLE]['enqueued']), 'moderation-info never enqueues full wenpai-admin-ui CSS on comment.php');
+
 if ($failed > 0) {
     fwrite(STDERR, "\nFAILED: {$failed} assertion(s)\n");
     exit(1);

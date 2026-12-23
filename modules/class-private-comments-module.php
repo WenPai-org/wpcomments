@@ -43,7 +43,7 @@ class Private_Comments_Module implements WPComments_Module_Interface {
     public function add_private_comment_field($field) {
         $options = $this->get_private_comment_options();
         $checked = $options['default_checked'] ? ' checked="checked"' : '';
-        $text = $options['label_text'] ?: __('Keep this comment private (visible to site owners only)', 'wpcomments');
+        $text = $options['label_text'] ?: __('将此评论设为私密（仅站点管理员可见）', 'wpcomments');
         
         $field .= '<p class="comment-form-private-comment"><input id="wp-comment-private" name="wp-comment-private" type="checkbox" value="1"' . $checked . ' /> <label for="wp-comment-private">' . esc_html($text) . '</label></p>';
         
@@ -148,7 +148,7 @@ class Private_Comments_Module implements WPComments_Module_Interface {
     private function get_private_comment_options() {
         $defaults = array(
             'default_checked' => false,
-            'label_text' => __('Keep this comment private (visible to site owners only)', 'wpcomments')
+            'label_text' => __('将此评论设为私密（仅站点管理员可见）', 'wpcomments')
         );
         
         $options = get_option('wpcomments_private_comment_options', $defaults);

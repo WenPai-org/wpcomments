@@ -26,6 +26,57 @@ trait WPComments_Settings_Persistence_Trait
     }
 
     /**
+     * Check whether a required ecosystem plugin is active for S2 unlock gate guards.
+     *
+     * @param string $slug Required plugin slug (`wp-china-yes` or `wpmind`).
+     * @return bool
+     */
+    public static function is_required_plugin_active(string $slug): bool
+    {
+        if (class_exists('Wenpai_Admin_UI', false) && method_exists('Wenpai_Admin_UI', 'is_required_plugin_active')) {
+            return (bool) \Wenpai_Admin_UI::is_required_plugin_active($slug);
+        }
+        $clean  = sanitize_key($slug);
+        $active = false;
+        if ('' !== $clean && function_exists('apply_filters')) {
+            $active = (bool) apply_filters('wenpai_is_' . $clean . '_active', $active, $clean, array());
+            $alt    = str_replace('-', '_', $clean);
+            if ($alt !== $clean) {
+                $active = (bool) apply_filters('wenpai_is_' . $alt . '_active', $active, $clean, array());
+            }
+        }
+        return $active;
+    }
+
+    /**
+     * Sanitize S2 wp-china-yes gated checkbox, preserving stored value when locked.
+     *
+     * @param mixed $value Submitted value.
+     * @return int
+     */
+    public function sanitize_wpcy_gated_checkbox($value): int
+    {
+        if (!self::is_required_plugin_active('wp-china-yes')) {
+            return !empty(get_option('wpcomments_wpcy_suite_sync', 0)) ? 1 : 0;
+        }
+        return $this->sanitize_checkbox($value);
+    }
+
+    /**
+     * Sanitize S2 wpmind gated checkbox, preserving stored value when locked.
+     *
+     * @param mixed $value Submitted value.
+     * @return int
+     */
+    public function sanitize_wpmind_gated_checkbox($value): int
+    {
+        if (!self::is_required_plugin_active('wpmind')) {
+            return !empty(get_option('wpcomments_ai_moderation', 0)) ? 1 : 0;
+        }
+        return $this->sanitize_checkbox($value);
+    }
+
+    /**
      * Sanitize private comment options.
      *
      * @param mixed $options Raw options array.
@@ -244,6 +295,18 @@ trait WPComments_Settings_Persistence_Trait
             if (!$this->is_option_network_locked($key)) {
                 update_option($key, !empty($request[$key]) ? 1 : 0);
             }
+        }
+        if (
+            !$this->is_option_network_locked('wpcomments_wpcy_suite_sync')
+            && self::is_required_plugin_active('wp-china-yes')
+        ) {
+            update_option('wpcomments_wpcy_suite_sync', !empty($request['wpcomments_wpcy_suite_sync']) ? 1 : 0);
+        }
+        if (
+            !$this->is_option_network_locked('wpcomments_ai_moderation')
+            && self::is_required_plugin_active('wpmind')
+        ) {
+            update_option('wpcomments_ai_moderation', !empty($request['wpcomments_ai_moderation']) ? 1 : 0);
         }
     }
 

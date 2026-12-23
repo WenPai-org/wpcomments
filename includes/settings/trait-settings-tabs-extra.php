@@ -97,6 +97,83 @@ trait WPComments_Settings_Tabs_Extra_Trait
             );
             if (class_exists('Wenpai_Admin_UI', false)) {
                 \Wenpai_Admin_UI::card_close();
+
+                $display       = WPComments_Suite_Integration::display();
+                $whitelabel    = !empty($display['whitelabel']);
+                $wpcy_active   = self::is_required_plugin_active('wp-china-yes');
+                $wpmind_active = self::is_required_plugin_active('wpmind');
+                $wpcy_sync_on  = !empty(get_option('wpcomments_wpcy_suite_sync', 0));
+                $ai_mod_on     = !empty(get_option('wpcomments_ai_moderation', 0));
+
+                \Wenpai_Admin_UI::card_open(
+                    array(
+                        'title' => __('生态协同与 AI 智能复核', 'wpcomments'),
+                        'icon'  => 'sparkle',
+                        'tight' => true,
+                    )
+                );
+
+                \Wenpai_Admin_UI::row(
+                    array(
+                        'icon'         => 'plug',
+                        'title'        => __('套件白标隐藏与全站评论健康统一诊断', 'wpcomments'),
+                        'tip'          => __('启用文派叶子后隐藏官方外链、收纳至统一文派菜单并将评论拦截与举报摘要并入全站诊断；本地评论增强、私密评论、举报与常用回复始终免费。', 'wpcomments'),
+                        'class'        => $wpcy_active ? '' : 'is-disabled',
+                        'attrs'        => array(
+                            'data-wenpai-requires-plugin' => 'wp-china-yes',
+                            'data-wenpai-plugin-locked'   => $wpcy_active ? '0' : '1',
+                        ),
+                        'control_html' => WPComments_Suite_Integration::switch_html(
+                            array(
+                                'id'       => 'wpcomments-wpcy-suite-sync',
+                                'name'     => 'wpcomments_wpcy_suite_sync',
+                                'checked'  => $wpcy_sync_on,
+                                'disabled' => !$wpcy_active,
+                            )
+                        ),
+                    )
+                );
+                \Wenpai_Admin_UI::unlock_gate(
+                    array(
+                        'requires_plugin' => 'wp-china-yes',
+                        'feature_title'   => __('套件白标隐藏与全站评论健康统一诊断', 'wpcomments'),
+                        'feature_desc'    => __('启用文派叶子后统一隐藏官方外链并汇总全站评论拦截与举报健康摘要；本地评论增强、私密评论、举报与常用回复完全免费。', 'wpcomments'),
+                        'inline'          => true,
+                        'whitelabel'      => $whitelabel,
+                    )
+                );
+
+                \Wenpai_Admin_UI::row(
+                    array(
+                        'icon'         => 'sparkle',
+                        'title'        => __('AI 智能垃圾评论复核与常用回复草稿辅助', 'wpcomments'),
+                        'tip'          => __('启用文派心思（WPMind）后复用 wpmind_moderate() 与 wpmind_chat()（并兼容 WordPress 7.0+ AI Client），自动复核疑似垃圾评论并辅助生成常用回复草稿。', 'wpcomments'),
+                        'class'        => $wpmind_active ? '' : 'is-disabled',
+                        'attrs'        => array(
+                            'data-wenpai-requires-plugin' => 'wpmind',
+                            'data-wenpai-plugin-locked'   => $wpmind_active ? '0' : '1',
+                        ),
+                        'control_html' => WPComments_Suite_Integration::switch_html(
+                            array(
+                                'id'       => 'wpcomments-ai-moderation',
+                                'name'     => 'wpcomments_ai_moderation',
+                                'checked'  => $ai_mod_on,
+                                'disabled' => !$wpmind_active,
+                            )
+                        ),
+                    )
+                );
+                \Wenpai_Admin_UI::unlock_gate(
+                    array(
+                        'requires_plugin' => 'wpmind',
+                        'feature_title'   => __('AI 智能垃圾评论复核与常用回复草稿辅助', 'wpcomments'),
+                        'feature_desc'    => __('启用文派心思（WPMind）后复用统一多模型路由，执行垃圾评论语义复核与常用回复草稿辅助。', 'wpcomments'),
+                        'inline'          => true,
+                        'whitelabel'      => $whitelabel,
+                    )
+                );
+
+                \Wenpai_Admin_UI::card_close();
             }
             ?>
 
@@ -398,7 +475,7 @@ trait WPComments_Settings_Tabs_Extra_Trait
             array(
                 'current_slug'    => 'wpcomments',
                 'title'           => __('生态协同插件', 'wpcomments'),
-                'only'            => array('wp-china-yes', 'wpavatar', 'wpcaptcha'),
+                'only'            => array('wp-china-yes', 'wpavatar', 'wpcaptcha', 'wpmind'),
                 'show_all_drawer' => false,
                 'show_partners'   => false,
                 'whitelabel'      => $whitelabel,
@@ -407,6 +484,7 @@ trait WPComments_Settings_Tabs_Extra_Trait
                     'wp-china-yes' => __('统一管理站点加速、更新源与诊断信息', 'wpcomments'),
                     'wpavatar'     => __('加速评论区用户头像加载并提供本地缓存兜底', 'wpcomments'),
                     'wpcaptcha'    => __('为评论表单提供验证码与垃圾评论拦截防护', 'wpcomments'),
+                    'wpmind'       => __('提供 AI 智能垃圾评论复核与常用回复草稿辅助', 'wpcomments'),
                 ),
             )
         );

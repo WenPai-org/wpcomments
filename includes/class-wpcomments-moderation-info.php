@@ -35,10 +35,27 @@ class WPComments_Moderation_Info {
 
     private function init_hooks()
     {
+        add_action('admin_enqueue_scripts', [$this, 'enqueue_embed_assets']);
         add_filter('manage_edit-comments_columns', [$this, 'manage_edit_comments_columns'], 10, 1);
         add_action('manage_comments_custom_column', [$this, 'manage_comments_custom_column'], 10, 2);
         add_action('edit_comment', [$this, 'after_update_comment_metadata'], 10, 2);
         add_filter('comment_text', [$this, 'add_last_modified_date'], 10, 2);
+    }
+
+    /**
+     * Enqueue lightweight <3KB wenpai-embed.css on edit-comments.php / comment.php only.
+     *
+     * @param string $hook Current admin screen hook suffix.
+     * @return void
+     */
+    public function enqueue_embed_assets($hook): void
+    {
+        if ('edit-comments.php' !== $hook && 'comment.php' !== $hook) {
+            return;
+        }
+        if (class_exists('Wenpai_Admin_Loader', false)) {
+            \Wenpai_Admin_Loader::enqueue(array('full' => false));
+        }
     }
 
     public function manage_edit_comments_columns($columns)
@@ -108,7 +125,10 @@ class WPComments_Moderation_Info {
 
         if (!empty($comment_revisions)) {
             $modified = $this->get_last_update_from_comment_revisions($comment_revisions);
-            echo esc_html($modified);
+            $pill = class_exists('Wenpai_Admin_UI', false)
+                ? \Wenpai_Admin_UI::pill_html(array('text' => $modified, 'state' => 'mute'))
+                : '<span class="pill">' . esc_html($modified) . '</span>';
+            echo '<div class="wenpai-native">' . $pill . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in pill_html/esc_html.
         }
     }
 
