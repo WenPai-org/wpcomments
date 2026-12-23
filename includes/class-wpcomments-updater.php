@@ -153,7 +153,7 @@ class WPComments_Updater {
 			$filtered = apply_filters( 'wenpai_plugin_display', array(), 'wpcomments' );
 			if ( is_array( $filtered ) && ! empty( $filtered['brand'] ) && is_string( $filtered['brand'] ) ) {
 				$brand = trim( $filtered['brand'] );
-				if ( '' !== $brand && '文派评论' !== $brand && 'WPComments' !== $brand ) {
+				if ( '' !== $brand && '文派品注' !== $brand && 'WPComments' !== $brand ) {
 					return $brand;
 				}
 			}

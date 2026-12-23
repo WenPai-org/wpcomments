@@ -218,7 +218,7 @@ $transport    = static function ( string $url, array $args ) use ( &$captured_ur
 		'response' => array( 'code' => 200 ),
 		'body'     => json_encode(
 			array(
-				'name'    => '文派评论',
+				'name'    => '文派品注',
 				'slug'    => 'wpcomments',
 				'version' => '2.0.1',
 			)

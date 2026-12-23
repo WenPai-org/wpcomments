@@ -107,9 +107,9 @@ final class WPComments_Suite_Integration
     public static function display(): array
     {
         $defaults = array(
-            'brand'        => __('文派评论', 'wpcomments'),
+            'brand'        => __('文派品注', 'wpcomments'),
             'plugin_name'  => 'WPComments',
-            'menu_label'   => __('文派评论', 'wpcomments'),
+            'menu_label'   => __('文派品注', 'wpcomments'),
             'homepage_url' => 'https://wpcy.com/comments',
             'docs_url'     => 'https://wpcy.com/document',
             'feedback_url' => 'https://wpcy.com/support',

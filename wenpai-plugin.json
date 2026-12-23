@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "slug": "wpcomments",
-  "name_zh": "文派评论",
+  "name_zh": "文派品注",
   "name_en": "WPComments",
   "tagline_zh": "模块化 WordPress 评论治理与审核增强插件，提供评论开关、字数限制、常用回复、角色徽章、评论举报与多站点统筹。",
   "tier": "A",

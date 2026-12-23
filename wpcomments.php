@@ -1,7 +1,7 @@
 <?php
 /**
- * Plugin Name:  文派评论
- * Description:  文派评论（WPComments）：模块化 WordPress 评论治理与审核增强插件，提供常用回复、防垃圾规则与批量清理工具。
+ * Plugin Name:  文派品注
+ * Description:  文派品注（WPComments）：模块化 WordPress 评论治理与审核增强插件，提供常用回复、防垃圾规则与批量清理工具。
  * Version:      2.0.1
  * Plugin URI:   https://wpcy.com/comments
  * Author:       文派开源

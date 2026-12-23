@@ -234,7 +234,7 @@ $assert = static function (bool $cond, string $msg) use (&$passed, &$failed): vo
 
 // === 1. SuiteRegistrar & D-54 UsageBeacon Opt-In ===
 $meta = \WenPai\PluginCore\Ecosystem\SuiteRegistrar::display_meta('wpcomments');
-$assert('文派评论' === $meta['name'] && 'https://wpcy.com/document' === $meta['docs_url'], 'SuiteRegistrar registers wpcomments display_meta with wpcy.com docs URL');
+$assert('文派品注' === $meta['name'] && 'https://wpcy.com/document' === $meta['docs_url'], 'SuiteRegistrar registers wpcomments display_meta with wpcy.com docs URL');
 
 $beacon = \WenPai\PluginCore\Ecosystem\SuiteRegistrar::beacon('wpcomments');
 $assert(null !== $beacon, 'SuiteRegistrar attaches UsageBeacon for wpcomments');

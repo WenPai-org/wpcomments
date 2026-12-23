@@ -405,7 +405,7 @@ trait WPComments_Settings_Tabs_Extra_Trait
                 'steps' => array(
                     array(
                         'title' => __('多站点环境下子站点为什么部分开关不可修改？', 'wpcomments'),
-                        'body'  => __('当网络管理员在「网络管理 → 设置 → 文派评论」中锁定了指定选项时，子站点对应开关将展示为只读状态并以网络配置为准。', 'wpcomments'),
+                        'body'  => __('当网络管理员在「网络管理 → 设置 → 文派品注」中锁定了指定选项时，子站点对应开关将展示为只读状态并以网络配置为准。', 'wpcomments'),
                     ),
                     array(
                         'title' => __('停用或卸载插件时会丢失评论配置吗？', 'wpcomments'),

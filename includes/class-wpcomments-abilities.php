@@ -116,8 +116,8 @@ if ( ! class_exists( __NAMESPACE__ . '\WPComments_Abilities', false ) ) {
 			wp_register_ability_category(
 				self::CATEGORY,
 				array(
-					'label'       => function_exists( '__' ) ? __( '文派评论', 'wpcomments' ) : '文派评论',
-					'description' => function_exists( '__' ) ? __( '文派评论运行状态与功能开关只读诊断工具。', 'wpcomments' ) : '文派评论运行状态与功能开关只读诊断工具。',
+					'label'       => function_exists( '__' ) ? __( '文派品注', 'wpcomments' ) : '文派品注',
+					'description' => function_exists( '__' ) ? __( '文派品注运行状态与功能开关只读诊断工具。', 'wpcomments' ) : '文派品注运行状态与功能开关只读诊断工具。',
 				)
 			);
 		}
@@ -137,8 +137,8 @@ if ( ! class_exists( __NAMESPACE__ . '\WPComments_Abilities', false ) ) {
 			wp_register_ability(
 				self::ABILITY_STATUS,
 				array(
-					'label'               => function_exists( '__' ) ? __( '文派评论状态诊断', 'wpcomments' ) : '文派评论状态诊断',
-					'description'         => '返回文派评论版本号、双核套件版本、功能模块开关与生态服务状态摘要。只读，不返回任何密钥、令牌或用户邮箱。',
+					'label'               => function_exists( '__' ) ? __( '文派品注状态诊断', 'wpcomments' ) : '文派品注状态诊断',
+					'description'         => '返回文派品注版本号、双核套件版本、功能模块开关与生态服务状态摘要。只读，不返回任何密钥、令牌或用户邮箱。',
 					'category'            => self::CATEGORY,
 					'input_schema'        => array(
 						'type'                 => 'object',
