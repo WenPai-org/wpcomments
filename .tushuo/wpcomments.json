@@ -1,6 +1,6 @@
 {
   "name": "wpcomments",
-  "title": "文派评论（WPComments）模块化评论治理快速配置教程",
+  "title": "文派品注（WPComments）模块化评论治理快速配置教程",
   "plugin": "wpcomments",
   "preset": "tutorial",
   "wpAdminPath": "options-general.php?page=wpcomments-settings&tab=basic",

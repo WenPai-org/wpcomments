@@ -249,7 +249,7 @@ $assert(
 );
 $assert( strpos( $plugin_hdr, 'Tested up to: 7.2' ) !== false && strpos( $readme_txt, 'Tested up to: 7.2' ) !== false, 'Tested up to: 7.2 aligned in wpcomments.php and readme.txt' );
 $assert( strpos( $plugin_hdr, 'Requires PHP: 7.4' ) !== false && strpos( $readme_txt, 'Requires PHP: 7.4' ) !== false, 'Requires PHP: 7.4 aligned in wpcomments.php and readme.txt' );
-$assert( strpos( $plugin_hdr, 'Plugin Name:  文派评论' ) !== false && strpos( $plugin_hdr, 'Update URI:   https://updates.wenpai.net' ) !== false, 'preserves Plugin Name and Update URI invariants' );
+$assert( strpos( $plugin_hdr, 'Plugin Name:  文派品注' ) !== false && strpos( $plugin_hdr, 'Update URI:   https://updates.wenpai.net' ) !== false, 'preserves Plugin Name and Update URI invariants' );
 
 if ( $failed > 0 ) {
 	fwrite( STDERR, "\nFAILED: {$failed} assertion(s)\n" );

@@ -2,7 +2,7 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: 文派评论 2.0.1\n"
+"Project-Id-Version: 文派品注 2.0.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpcomments\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,7 +19,7 @@ msgstr ""
 #: includes/class-wpcomments-abilities.php:119
 #: includes/class-wpcomments-suite-integration.php:116
 #: includes/class-wpcomments-suite-integration.php:118
-msgid "文派评论"
+msgid "文派品注"
 msgstr ""
 
 #. Plugin URI of the plugin
@@ -29,7 +29,7 @@ msgstr ""
 
 #. Description of the plugin
 #: wpcomments.php
-msgid "文派评论（WPComments）：模块化 WordPress 评论治理与审核增强插件，提供常用回复、防垃圾规则与批量清理工具。"
+msgid "文派品注（WPComments）：模块化 WordPress 评论治理与审核增强插件，提供常用回复、防垃圾规则与批量清理工具。"
 msgstr ""
 
 #. Author of the plugin
@@ -43,11 +43,11 @@ msgid "https://wpcy.com"
 msgstr ""
 
 #: includes/class-wpcomments-abilities.php:120
-msgid "文派评论运行状态与功能开关只读诊断工具。"
+msgid "文派品注运行状态与功能开关只读诊断工具。"
 msgstr ""
 
 #: includes/class-wpcomments-abilities.php:140
-msgid "文派评论状态诊断"
+msgid "文派品注状态诊断"
 msgstr ""
 
 #: includes/class-wpcomments-disable-mode.php:240
@@ -1385,7 +1385,7 @@ msgid "多站点环境下子站点为什么部分开关不可修改？"
 msgstr ""
 
 #: includes/settings/trait-settings-tabs-extra.php:331
-msgid "当网络管理员在「网络管理 → 设置 → 文派评论」中锁定了指定选项时，子站点对应开关将展示为只读状态并以网络配置为准。"
+msgid "当网络管理员在「网络管理 → 设置 → 文派品注」中锁定了指定选项时，子站点对应开关将展示为只读状态并以网络配置为准。"
 msgstr ""
 
 #: includes/settings/trait-settings-tabs-extra.php:334

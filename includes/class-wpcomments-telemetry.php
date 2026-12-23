@@ -118,7 +118,7 @@ final class WPComments_Telemetry {
 		\WenPai\PluginCore\Ecosystem\SuiteRegistrar::register(
 			array(
 				'slug'              => 'wpcomments',
-				'name'              => ( function_exists( 'did_action' ) && did_action( 'init' ) ) ? __( '文派评论', 'wpcomments' ) : '文派评论',
+				'name'              => ( function_exists( 'did_action' ) && did_action( 'init' ) ) ? __( '文派品注', 'wpcomments' ) : '文派品注',
 				'plugin_name'       => 'WPComments',
 				'version'           => defined( 'WPCOMMENTS_VERSION' ) ? (string) WPCOMMENTS_VERSION : '2.0.1',
 				'homepage_url'      => 'https://wpcy.com/comments',
