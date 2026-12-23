@@ -26,6 +26,9 @@ trait WPComments_Settings_Page_Shell_Trait
         }
 
         $active_tab = sanitize_key((string) filter_input(INPUT_GET, 'tab', FILTER_UNSAFE_RAW));
+        if (empty($this->tabs)) {
+            $this->init_tabs();
+        }
         if ('' === $active_tab || (!isset($this->tabs[$active_tab]) && 'help' !== $active_tab)) {
             $active_tab = 'basic';
         }
