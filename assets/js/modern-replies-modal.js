@@ -37,7 +37,7 @@ class WPCommentsRepliesModal {
                             </div>
                             <div class="wpcomments-no-results" style="display: none;">
                                 <p>${wpcommentsReplies.i18n.noItem}</p>
-                                <a href="${wpcommentsReplies.i18n.optionsUrl}" target="_blank">
+                                <a href="${wpcommentsReplies.i18n.optionsUrl}" target="_blank" rel="noopener noreferrer">
                                     ${wpcommentsReplies.i18n.pleaseAdd} ${wpcommentsReplies.i18n.here}
                                 </a>
                             </div>

@@ -1,7 +1,7 @@
 # WenPai Comments
 Contributors: wenpai
 Tags: comments
-Requires at least: 5.9
+Requires at least: 6.2
 Tested up to: 7.2
 Stable tag: 2.0.1
 License: GPLv2 or later
