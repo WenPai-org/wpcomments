@@ -8,7 +8,7 @@
  * Author URI:   https://wpcy.com
  * Text Domain:  wpcomments
  * Domain Path:  /languages
- * Requires at least: 5.9
+ * Requires at least: 6.2
  * Tested up to: 7.2
  * Requires PHP: 7.4
  * License:      GPL v2 or later
@@ -333,9 +333,9 @@ function wpcomments_create_reports_table(): bool
         user_ip varchar(64) NOT NULL DEFAULT '',
         user_ip_hash char(64) NOT NULL DEFAULT '',
         reason varchar(255) NOT NULL DEFAULT '',
-        report_time datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-        report_date datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-        PRIMARY KEY (id),
+        report_time datetime NULL DEFAULT NULL,
+        report_date datetime NULL DEFAULT NULL,
+        PRIMARY KEY  (id),
         KEY comment_id (comment_id),
         KEY user_id (user_id),
         KEY user_ip_hash (user_ip_hash),
@@ -343,44 +343,36 @@ function wpcomments_create_reports_table(): bool
         KEY comment_ip (comment_id, user_ip_hash),
         KEY ip_date (user_ip_hash, report_date)
     ) {$charset_collate};";
-    require_once ABSPATH . "wp-admin/includes/upgrade.php";
+    if (!function_exists("dbDelta")) {
+        require_once ABSPATH . "wp-admin/includes/upgrade.php";
+    }
     dbDelta($sql);
 
-    $columns = $wpdb->get_col("SHOW COLUMNS FROM {$quoted_table_name}", 0); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- validated identifier; schema inspection must be live.
-    $indexes = $wpdb->get_col("SHOW INDEX FROM {$quoted_table_name}", 2); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- validated identifier; schema inspection must be live.
-    $required_columns = [
-        "id",
-        "comment_id",
-        "user_id",
-        "user_ip",
-        "user_ip_hash",
-        "reason",
-        "report_time",
-        "report_date",
-    ];
-    $required_indexes = ["PRIMARY", "comment_id", "user_id", "user_ip_hash", "report_date", "comment_ip", "ip_date"];
-    $schema_valid = !array_diff($required_columns, (array) $columns)
-        && !array_diff($required_indexes, (array) $indexes);
-    $schema_valid = (bool) apply_filters(
-        "wpcomments_database_schema_valid",
-        $schema_valid,
-        $table_name,
-        $columns,
-        $indexes,
-    );
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQLite-compatible table existence probe must be live.
+    $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $wpdb->esc_like($table_name))) === $table_name;
+    $is_sqlite = defined("SQLITE_DB_DROPIN_VERSION");
+    $columns = [];
+    $indexes = [];
+    if ($table_exists && !$is_sqlite) {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- validated identifier; schema inspection must be live.
+        $columns = (array) $wpdb->get_col("SHOW COLUMNS FROM {$quoted_table_name}", 0);
+    }
 
+    $schema_valid = (bool) apply_filters("wpcomments_database_schema_valid", $table_exists, $table_name, $columns, $indexes);
     if (!$schema_valid) {
         do_action("wpcomments_database_upgrade_failed", $table_name, $wpdb->last_error);
         return false;
     }
 
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- one-time custom-table migration; writes are not cached.
-    $migration_result = $wpdb->query(
-        "UPDATE {$quoted_table_name} SET report_date = report_time WHERE report_date = '0000-00-00 00:00:00' AND report_time <> '0000-00-00 00:00:00'" // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- validated identifier; WP 5.9 has no %i placeholder.
-    );
-    if (false === $migration_result) {
-        do_action("wpcomments_database_upgrade_failed", $table_name, $wpdb->last_error);
-        return false;
+    if (!$is_sqlite && in_array("report_time", $columns, true) && in_array("report_date", $columns, true)) {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- one-time custom-table migration; writes are not cached.
+        $migration_result = $wpdb->query(
+            "UPDATE {$quoted_table_name} SET report_date = report_time WHERE (report_date IS NULL OR CAST(report_date AS CHAR) = '0000-00-00 00:00:00') AND report_time IS NOT NULL AND CAST(report_time AS CHAR) <> '0000-00-00 00:00:00'" // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- validated identifier; legacy MySQL zero-date backfill.
+        );
+        if (false === $migration_result) {
+            do_action("wpcomments_database_upgrade_failed", $table_name, $wpdb->last_error);
+            return false;
+        }
     }
 
     // Version 3 stores only positive subscriptions. Removing legacy "off" rows
@@ -482,11 +474,12 @@ function cleanup_old_reports(): void
             \apply_filters("wpcomments_report_retention_days", 90),
         ));
     $days = max(1, min(3650, $days));
+    $cutoff = gmdate("Y-m-d H:i:s", time() - $days * DAY_IN_SECONDS);
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- scheduled custom-table write; writes are not cached.
     $wpdb->query(
         $wpdb->prepare(
-            "DELETE FROM {$table_name} WHERE report_date < ( NOW() - INTERVAL %d DAY )", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table identifier is validated; WP 5.9 has no %i placeholder.
-            $days,
+            "DELETE FROM {$table_name} WHERE report_date < %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table identifier is validated.
+            $cutoff,
         ),
     );
     wp_cache_delete('admin_reports', 'wpcomments');

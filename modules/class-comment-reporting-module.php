@@ -192,7 +192,7 @@ class Comment_Reporting_Module implements WPComments_Module_Interface {
         global $wpdb;
         $table_name = reports_table_name();
         
-        $now = current_time('mysql');
+        $now = current_time('mysql', true);
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- custom-table write through wpdb::insert; writes are not cached.
         $saved = false !== $wpdb->insert(
             $table_name,
@@ -222,11 +222,13 @@ class Comment_Reporting_Module implements WPComments_Module_Interface {
         }
 
         $table_name = reports_table_name(true);
+        $minute_in_seconds = defined('MINUTE_IN_SECONDS') ? MINUTE_IN_SECONDS : 60;
+        $cutoff = gmdate('Y-m-d H:i:s', time() - $minutes * $minute_in_seconds);
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- rate-limit decisions must use live custom-table data.
         $count = $wpdb->get_var($wpdb->prepare(
-            "SELECT 1 FROM {$table_name} WHERE user_ip_hash = %s AND report_date >= ( NOW() - INTERVAL %d MINUTE ) LIMIT 1", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- validated identifier; WP 5.9 has no %i placeholder.
+            "SELECT 1 FROM {$table_name} WHERE user_ip_hash = %s AND report_date >= %s LIMIT 1", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- validated identifier.
             $user_ip_hash,
-            $minutes
+            $cutoff
         ));
         return (int) $count > 0;
     }
