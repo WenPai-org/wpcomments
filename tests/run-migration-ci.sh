@@ -3,8 +3,8 @@ set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 mode="${SITE_MODE:-single}"
-wp_version="${WP_VERSION:-5.9}"
-wp_image="${WP_IMAGE:-wordpress:5.9-php8.0-apache}"
+wp_version="${WP_VERSION:-6.2}"
+wp_image="${WP_IMAGE:-wordpress:6.2-php8.0-apache}"
 cli_image="${CLI_IMAGE:-wordpress:cli-php8.0}"
 project="wpcomments_migration_${GITHUB_RUN_ID:-local}_${mode}_${RANDOM}"
 database="wpcomments_test_${RANDOM}_${RANDOM}"

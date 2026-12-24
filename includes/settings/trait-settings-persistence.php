@@ -33,7 +33,7 @@ trait WPComments_Settings_Persistence_Trait
      */
     public static function is_required_plugin_active(string $slug): bool
     {
-        if (class_exists('Wenpai_Admin_UI', false) && method_exists('Wenpai_Admin_UI', 'is_required_plugin_active')) {
+        if (class_exists('Wenpai_Admin_UI', false)) {
             return (bool) \Wenpai_Admin_UI::is_required_plugin_active($slug);
         }
         $clean  = sanitize_key($slug);

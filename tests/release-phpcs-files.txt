@@ -44,3 +44,4 @@ templates/email-new-comment.php
 templates/email-subscription-confirmation.php
 uninstall.php
 wpcomments.php
+includes/class-wpcomments-wpmind.php

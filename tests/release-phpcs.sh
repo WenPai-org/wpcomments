@@ -9,7 +9,10 @@ base="${RELEASE_PHPCS_BASE:-origin/main}"
 test -x vendor/bin/phpcs || { echo 'FAIL: run composer install first' >&2; exit 1; }
 test -f "$manifest" || { echo 'FAIL: release PHPCS manifest is missing' >&2; exit 1; }
 
-mapfile -t files < <(grep -Ev '^[[:space:]]*(#|$)' "$manifest" | LC_ALL=C sort -u)
+files=()
+while IFS= read -r line; do
+    [ -n "$line" ] && files+=("$line")
+done < <(grep -Ev '^[[:space:]]*(#|$)' "$manifest" | LC_ALL=C sort -u)
 ((${#files[@]} > 0)) || { echo 'SKIP: release PHPCS manifest has no PHP files'; exit 2; }
 
 for file in "${files[@]}"; do
@@ -18,7 +21,10 @@ for file in "${files[@]}"; do
 done
 
 if git rev-parse --verify "$base" >/dev/null 2>&1; then
-    mapfile -t changed < <({
+    changed=()
+    while IFS= read -r line; do
+        [ -n "$line" ] && changed+=("$line")
+    done < <({
         git diff --name-only --diff-filter=ACMR "$base"...HEAD
         git diff --name-only --diff-filter=ACMR
         git diff --cached --name-only --diff-filter=ACMR

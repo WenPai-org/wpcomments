@@ -34,7 +34,13 @@ final class WPComments_Telemetry {
 	 */
 	public static function init(): void {
 		if ( defined( 'WPINC' ) && function_exists( 'add_action' ) && function_exists( 'did_action' ) && ! did_action( 'init' ) ) {
-			add_action( 'init', array( __CLASS__, 'register_suite' ), 5 );
+			add_action(
+				'init',
+				static function (): void {
+					self::register_suite();
+				},
+				5
+			);
 		} else {
 			self::register_suite();
 		}
@@ -238,7 +244,6 @@ final class WPComments_Telemetry {
 	public static function handle_post_save(): void {
 		if ( ! function_exists( 'current_user_can' ) || ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( '您没有足够权限访问此页面。', 'wpcomments' ) );
-			return;
 		}
 		check_admin_referer( self::NONCE_ACTION );
 

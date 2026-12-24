@@ -83,7 +83,7 @@ final class WPComments_Multisite_UI {
 		if ( ! ( function_exists( 'is_multisite' ) && is_multisite() ) ) {
 			return;
 		}
-		if ( ! class_exists( 'Wenpai_Admin_UI', false ) || ! method_exists( 'Wenpai_Admin_UI', 'multisite_scope_banner' ) ) {
+		if ( ! class_exists( 'Wenpai_Admin_UI', false ) ) {
 			return;
 		}
 
@@ -124,7 +124,7 @@ final class WPComments_Multisite_UI {
 		if ( ! array_key_exists( $key, WPComments_Multisite_Store::defaults() ) ) {
 			return '';
 		}
-		if ( ! class_exists( 'Wenpai_Admin_UI', false ) || ! method_exists( 'Wenpai_Admin_UI', 'field_provenance_badge_html' ) ) {
+		if ( ! class_exists( 'Wenpai_Admin_UI', false ) ) {
 			return '';
 		}
 
@@ -155,7 +155,7 @@ final class WPComments_Multisite_UI {
 		if ( '' === $key || ! array_key_exists( $key, WPComments_Multisite_Store::defaults() ) ) {
 			return '';
 		}
-		if ( ! class_exists( 'Wenpai_Admin_UI', false ) || ! method_exists( 'Wenpai_Admin_UI', 'network_lock_toggle_html' ) ) {
+		if ( ! class_exists( 'Wenpai_Admin_UI', false ) ) {
 			return '';
 		}
 		$locked = in_array( $key, WPComments_Multisite_Store::get_locked_keys(), true );

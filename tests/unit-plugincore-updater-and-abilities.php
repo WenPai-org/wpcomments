@@ -235,7 +235,7 @@ $assert( ! empty( $GLOBALS['wpc_pc_filters']['upgrader_pre_download'] ), 'regist
 $assert( ! empty( $GLOBALS['wpc_pc_actions']['upgrader_process_complete'] ), 'registers upgrader_process_complete action' );
 
 // 3. check_update and plugin_info with whitelabel brand callback.
-$upd = $updater->check_update( false, array(), 'wpcomments/wpcomments.php', array( 'zh_CN' ) );
+$upd = $updater->check_update( false, array( 'Version' => '2.0.0' ), 'wpcomments/wpcomments.php', array( 'zh_CN' ) );
 $assert( 'https://updates.wenpai.net/api/v1/update-check' === $captured_url, 'update-check hits updates.wenpai.net/api/v1/update-check' );
 $assert( is_object( $upd ) && '2.0.1' === ( $upd->new_version ?? '' ), 'check_update returns newer version payload' );
 $assert( is_object( $upd ) && ! isset( $upd->icons['svg'] ) && isset( $upd->icons['2x'] ), 'check_update strips svg icon' );

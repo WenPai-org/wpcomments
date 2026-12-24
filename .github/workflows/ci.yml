@@ -59,14 +59,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: wp59-php74-single
-            wp: '5.9'
-            wp_image: wordpress:5.9-php7.4-apache
+          - name: wp62-php74-single
+            wp: '6.2'
+            wp_image: wordpress:6.2-php7.4-apache
             cli_image: wordpress:cli-php7.4
             mode: single
-          - name: wp59-php80-single
-            wp: '5.9'
-            wp_image: wordpress:5.9-php8.0-apache
+          - name: wp62-php80-single
+            wp: '6.2'
+            wp_image: wordpress:6.2-php8.0-apache
             cli_image: wordpress:cli-php8.0
             mode: single
           - name: wp70-php83-single

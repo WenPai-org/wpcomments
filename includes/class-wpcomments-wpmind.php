@@ -24,7 +24,7 @@ class WPComments_WPMind
         if (empty(get_option('wpcomments_ai_moderation', 0))) {
             return false;
         }
-        if (class_exists('Wenpai_Admin_UI', false) && method_exists('Wenpai_Admin_UI', 'is_required_plugin_active')) {
+        if (class_exists('Wenpai_Admin_UI', false)) {
             if (!\Wenpai_Admin_UI::is_required_plugin_active('wpmind')) {
                 return false;
             }

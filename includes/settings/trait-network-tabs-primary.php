@@ -171,7 +171,7 @@ trait WPComments_Network_Tabs_Primary_Trait
                 false,
                 __('开启后将隐藏所有子站点的独立设置页。', 'wpcomments')
             );
-            if (class_exists('Wenpai_Admin_UI', false) && method_exists('Wenpai_Admin_UI', 'network_hide_subsite_menu_row')) {
+            if (class_exists('Wenpai_Admin_UI', false)) {
                 \Wenpai_Admin_UI::network_hide_subsite_menu_row(
                     array(
                         'checked' => class_exists(__NAMESPACE__ . '\\WPComments_Multisite_Store', false) && WPComments_Multisite_Store::is_subsite_menu_hidden(),
