@@ -36,5 +36,10 @@
     "modules",
     "src",
     "templates"
-  ]
+  ],
+  "visual": {
+    "store_assets_dir": ".wordpress-org",
+    "accent": "#5A7EE0",
+    "archetype": "threaded-dialogue-bubbles"
+  }
 }
