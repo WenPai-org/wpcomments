@@ -1,3 +1,11 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".wordpress-org/og-1200x630-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset=".wordpress-org/og-1200x630.png">
+    <img alt="文派品注（WPComments）" src=".wordpress-org/og-1200x630.png" width="100%">
+  </picture>
+</p>
+
 # 文派品注（WPComments）
 
 模块化 WordPress 评论治理与审核增强插件。管理员可按需一键关闭全站评论，或组合启用常用快捷回复、评论字数限制、私密评论、评论置顶、角色徽章、评论举报、邮件订阅提醒与待审批量清理等模块。
