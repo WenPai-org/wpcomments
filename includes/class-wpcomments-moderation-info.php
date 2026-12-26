@@ -127,7 +127,7 @@ class WPComments_Moderation_Info {
             $modified = $this->get_last_update_from_comment_revisions($comment_revisions);
             $pill = class_exists('Wenpai_Admin_UI', false)
                 ? \Wenpai_Admin_UI::pill_html(array('text' => $modified, 'state' => 'mute'))
-                : '<span class="pill">' . esc_html($modified) . '</span>';
+                : '<span class="wpcomments-rev-badge">' . esc_html($modified) . '</span>';
             echo '<div class="wenpai-native">' . $pill . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in pill_html/esc_html.
         }
     }
