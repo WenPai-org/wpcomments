@@ -224,6 +224,8 @@ $wpcomments_option_keys = array(
     'wpcomments_disable_comments',
     'wpcomments_enable_role_badge',
     'wpcomments_enable_delete_pending',
+    'wpcomments_wpcy_suite_sync',
+    'wpcomments_ai_moderation',
     'wpcomments_enable_remove_website_field',
     'wpcomments_enable_frequently_replies',
     'wpcomments_enable_validation',

@@ -44,65 +44,127 @@ class Delete_Pending_Module implements WPComments_Module_Interface {
     }
     
     public function render_delete_pending_page() {
-        $pending_count = wp_count_comments()->moderated;
+        $pending_count = (int) wp_count_comments()->moderated;
+        WPComments_Suite_Integration::open_secondary_shell(
+            __('待审清理', 'wpcomments'),
+            __('永久删除所有待审核评论，操作不可撤销。', 'wpcomments'),
+            'delete-pending'
+        );
+        if (class_exists('Wenpai_Admin_UI', false)) {
+            \Wenpai_Admin_UI::card_open(
+                array(
+                    'title' => __('批量删除待审核评论', 'wpcomments'),
+                    'icon'  => 'tools',
+                )
+            );
+            \Wenpai_Admin_UI::row(
+                array(
+                    'icon'  => 'info',
+                    'title' => __('待审核评论数', 'wpcomments'),
+                    'pill'  => array(
+                        'text'  => sprintf(
+                            /* translators: %d: pending comment count. */
+                            __('%d 条', 'wpcomments'),
+                            absint($pending_count)
+                        ),
+                        'state' => $pending_count > 0 ? 'warn' : 'ok',
+                    ),
+                )
+            );
+        }
         ?>
-        <div class="wrap wpcomments-settings">
-            <h1><?php esc_html_e('删除待审核评论', 'wpcomments'); ?></h1>
-            
-            <div class="wpcomments-card">
-                <h2><?php esc_html_e('批量删除待审核评论', 'wpcomments'); ?></h2>
-                <p class="wpcomments-section-desc"><?php /* translators: %d: pending comment count. */ printf(esc_html__('当前有 %d 条待审核评论。', 'wpcomments'), absint($pending_count)); ?></p>
-                
-                <?php if ($pending_count > 0): ?>
-                <div class="wpcomments-action-buttons">
-                    <button type="button" id="delete-all-pending" class="button button-primary">
-                        <?php esc_html_e('删除所有待审核评论', 'wpcomments'); ?>
-                    </button>
-                </div>
-                
-                <script>
-                jQuery(document).ready(function($) {
-                    $('#delete-all-pending').on('click', function() {
-                        if (!confirm('<?php echo esc_js(__('确定要删除所有待审核评论吗？此操作不可撤销。', 'wpcomments')); ?>')) {
-                            return;
-                        }
-                        
-                        var $button = $(this);
-                        $button.prop('disabled', true).text('<?php echo esc_js(__('删除中...', 'wpcomments')); ?>');
-                        
-                        $.ajax({
-                            url: ajaxurl,
-                            type: 'POST',
-                            data: {
-                                action: 'wpcomments_delete_pending',
-                                nonce: '<?php echo esc_js(wp_create_nonce('wpcomments_delete_pending')); ?>'
-                            },
-                            success: function(response) {
-                                if (response.success) {
-                                    alert('<?php echo esc_js(__('删除成功！', 'wpcomments')); ?>');
-                                    location.reload();
-                                } else {
-                                    alert('<?php echo esc_js(__('删除失败：', 'wpcomments')); ?>' + response.data);
-                                }
-                            },
-                            error: function() {
-                                alert('<?php echo esc_js(__('请求失败，请重试。', 'wpcomments')); ?>');
-                            },
-                            complete: function() {
-                                $button.prop('disabled', false).text('<?php echo esc_js(__('删除所有待审核评论', 'wpcomments')); ?>');
+        <div id="wpcomments-delete-pending-status" class="wenpai-stack" aria-live="polite"></div>
+        <?php if ($pending_count > 0) : ?>
+            <div id="wpcomments-delete-pending-form">
+                <?php
+                if (class_exists('Wenpai_Admin_UI', false)) {
+                    \Wenpai_Admin_UI::gate(
+                        array(
+                            'name'  => 'wpcomments_delete_pending_confirm',
+                            'label' => __('确认永久删除所有待审核评论', 'wpcomments'),
+                            'note'  => __('此操作不可撤销，删除后无法从回收站恢复。', 'wpcomments'),
+                        )
+                    );
+                    \Wenpai_Admin_UI::card_foot(
+                        array(
+                            'start'   => true,
+                            'meta'    => __('勾选上方确认框后可执行。', 'wpcomments'),
+                            'actions' => array(
+                                array(
+                                    'label'   => __('永久删除', 'wpcomments'),
+                                    'type'    => 'button',
+                                    'variant' => 'danger',
+                                    'attrs'   => array(
+                                        'id'                    => 'delete-all-pending',
+                                        'data-wenpai-need-apply' => true,
+                                        'disabled'              => true,
+                                    ),
+                                ),
+                            ),
+                        )
+                    );
+                }
+                ?>
+            </div>
+            <script>
+            jQuery(document).ready(function($) {
+                var $btn = $('#delete-all-pending');
+                var $status = $('#wpcomments-delete-pending-status');
+                function showNotice(level, msg) {
+                    $status.empty().append(
+                        $('<div>', { class: 'notice notice-' + level, role: 'status' }).append($('<p>').text(msg))
+                    );
+                }
+                $btn.on('click', function() {
+                    if ($btn.prop('disabled')) {
+                        return;
+                    }
+                    $btn.prop('disabled', true).text('<?php echo esc_js(__('删除中…', 'wpcomments')); ?>');
+                    $.ajax({
+                        url: ajaxurl,
+                        type: 'POST',
+                        data: {
+                            action: 'wpcomments_delete_pending',
+                            nonce: '<?php echo esc_js(wp_create_nonce('wpcomments_delete_pending')); ?>'
+                        },
+                        success: function(response) {
+                            if (response && response.success) {
+                                showNotice('ok', '<?php echo esc_js(__('已删除所有待审核评论。', 'wpcomments')); ?>');
+                                setTimeout(function() { location.reload(); }, 600);
+                            } else {
+                                var errText = (response && typeof response.data === 'string' && response.data) ? response.data : '<?php echo esc_js(__('删除失败，请重试。', 'wpcomments')); ?>';
+                                showNotice('bad', errText);
+                                $btn.prop('disabled', false).text('<?php echo esc_js(__('永久删除', 'wpcomments')); ?>');
                             }
-                        });
+                        },
+                        error: function() {
+                            showNotice('bad', '<?php echo esc_js(__('请求失败，请重试。', 'wpcomments')); ?>');
+                            $btn.prop('disabled', false).text('<?php echo esc_js(__('永久删除', 'wpcomments')); ?>');
+                        }
                     });
                 });
-                </script>
-                <?php else: ?>
-                <p><?php esc_html_e('没有待审核的评论。', 'wpcomments'); ?></p>
-                <?php endif; ?>
-            </div>
-        </div>
+            });
+            </script>
+        <?php else : ?>
+            <?php
+            if (class_exists('Wenpai_Admin_UI', false)) {
+                \Wenpai_Admin_UI::empty_state(
+                    array(
+                        'icon'  => 'shield-check',
+                        'title' => __('暂无待审核评论', 'wpcomments'),
+                        'desc'  => __('当前没有需要清理的待审核评论。', 'wpcomments'),
+                    )
+                );
+            }
+            ?>
+        <?php endif; ?>
         <?php
+        if (class_exists('Wenpai_Admin_UI', false)) {
+            \Wenpai_Admin_UI::card_close();
+        }
+        WPComments_Suite_Integration::close_secondary_shell();
     }
-    
+
     public function ajax_delete_pending_comments() {
         check_ajax_referer('wpcomments_delete_pending', 'nonce');
         

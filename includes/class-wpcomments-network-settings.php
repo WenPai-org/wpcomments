@@ -82,7 +82,7 @@ class WPComments_Network_Settings
             ),
             'management'    => array(
                 'title'       => __('管理工具', 'wpcomments'),
-                'description' => __('配置网络级常用回复、待审清理、置顶评论与合规辅助开关。', 'wpcomments'),
+                'description' => __('配置网络级常用回复、待审清理与合规辅助。', 'wpcomments'),
                 'icon'        => 'tools',
             ),
             'notifications' => array(
@@ -171,11 +171,15 @@ class WPComments_Network_Settings
         $shell_args = array(
             'slug'           => 'wpcomments',
             'name'           => $display['brand'],
-            'mark_html'      => $kit_icon('feedback'),
+            'mark_html'      => WPComments_Suite_Integration::brand_mark_html($display),
             'home_url'       => WPComments_Suite_Integration::network_settings_url(array('tab' => 'network')),
             'current'        => $active_tab,
             'row_icon_style' => 'bare',
+            'whitelabel'     => $whitelabel,
             'tabs'           => $shell_tabs,
+            'help_url'       => WPComments_Suite_Integration::settings_url(array('tab' => 'help')),
+            'help_label'     => __('帮助', 'wpcomments'),
+            'help_icon_html' => $kit_icon('help'),
             'new_tab_label'  => __('（在新标签页打开）', 'wpcomments'),
         );
 

@@ -118,7 +118,7 @@ class WPComments_Settings
             ),
             'management'    => array(
                 'title'       => __('管理工具', 'wpcomments'),
-                'description' => __('按需开启常用回复、待审清理、审核信息、置顶评论与合规辅助。', 'wpcomments'),
+                'description' => __('按需开启常用回复、待审清理、置顶与合规辅助。', 'wpcomments'),
                 'icon'        => 'tools',
             ),
             'notifications' => array(
@@ -218,9 +218,9 @@ class WPComments_Settings
                 'sanitize_callback' => array($this, 'sanitize_limiter_options'),
                 'default'           => array(
                     'maximum_characters'   => 1000,
-                    'maximum_message'      => __('Your comment exceeds the maximum limit allowed. Please try to reduce it.', 'wpcomments'),
+                    'maximum_message'      => __('评论内容超出字数上限，请适当精简。', 'wpcomments'),
                     'minimum_characters'   => 20,
-                    'minimum_message'      => __('Your comment is below the minimum allowed limit. Please try to be more expressive.', 'wpcomments'),
+                    'minimum_message'      => __('评论内容过短，请再多写几句。', 'wpcomments'),
                     'enable_admin_feature' => 'no',
                 ),
             )
@@ -305,27 +305,7 @@ class WPComments_Settings
                 )
             );
         }
-
-        register_setting(
-            $this->group_management,
-            'wpcomments_wpcy_suite_sync',
-            array(
-                'type'              => 'boolean',
-                'sanitize_callback' => array($this, 'sanitize_wpcy_gated_checkbox'),
-                'default'           => false,
-            )
-        );
-        register_setting(
-            $this->group_management,
-            'wpcomments_ai_moderation',
-            array(
-                'type'              => 'boolean',
-                'sanitize_callback' => array($this, 'sanitize_wpmind_gated_checkbox'),
-                'default'           => false,
-            )
-        );
-
-        register_setting(
+register_setting(
             $this->group_notifications,
             'wpcomments_enable_email_notification',
             array(

@@ -1,7 +1,7 @@
 .wpcomments-character-counter {
     --wpcomments-limiter-space-1: 0.25rem;
     --wpcomments-limiter-space-2: 0.5rem;
-    --wpcomments-limiter-track: #dcdcde;
+    --wpcomments-limiter-track: var(--wenpai-line-strong);
     margin-top: var(--wenpai-space-2, var(--wpcomments-limiter-space-2));
     font-size: 0.875rem;
 }

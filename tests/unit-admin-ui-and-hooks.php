@@ -496,14 +496,19 @@ update_option('wpcomments_ai_moderation', 0);
 
 ob_start();
 $tab_ref->invoke($settings, 'management');
-$mgmt_locked = (string) ob_get_clean();
-$assert(false !== strpos($mgmt_locked, 'data-wenpai-unlock-gate="wp-china-yes"'), 'management tab renders wp-china-yes unlock_gate');
-$assert(false !== strpos($mgmt_locked, 'data-wenpai-unlock-gate="wpmind"'), 'management tab renders wpmind unlock_gate');
-$assert(2 <= substr_count($mgmt_locked, 'data-wenpai-unlock-state="locked"'), 'management tab renders both unlock gates in locked state');
-$assert(1 === preg_match('/id="wpcomments-wpcy-suite-sync"[^>]*disabled/', $mgmt_locked), 'management tab disables wpcomments_wpcy_suite_sync switch when locked');
-$assert(1 === preg_match('/id="wpcomments-ai-moderation"[^>]*disabled/', $mgmt_locked), 'management tab disables wpcomments_ai_moderation switch when locked');
+$mgmt_clean = (string) ob_get_clean();
+$assert(false === strpos($mgmt_clean, 'wpcomments-wpcy-suite-sync'), 'management tab removes dead no-op wpcomments_wpcy_suite_sync switch');
+$assert(false === strpos($mgmt_clean, 'wpcomments-ai-moderation'), 'management tab removes dead no-op wpcomments_ai_moderation switch');
+$assert(false === strpos($mgmt_clean, 'wenpai-unlock-gate--inline'), 'management tab contains zero orphan inline unlock_gate blocks');
 
-// 8.4 Server-side guard: forged POST & direct sanitize reject gated mutations and preserve old values while keeping free toggles writable.
+ob_start();
+$tab_ref->invoke($settings, 'advanced');
+$adv_locked = (string) ob_get_clean();
+$assert(false !== strpos($adv_locked, 'data-wenpai-unlock-gate="wp-china-yes"'), 'advanced tab ecosystem_card renders wp-china-yes upward funnel gate');
+$assert(false !== strpos($adv_locked, 'data-wenpai-unlock-gate="wpmind"'), 'advanced tab ecosystem_card renders wpmind upward funnel gate');
+$assert(2 <= substr_count($adv_locked, 'data-wenpai-unlock-state="locked"'), 'advanced tab ecosystem_card renders both upward funnel gates in locked state');
+
+// 8.4 Free toggles remain writable and legacy dead keys are ignored by save_management_settings.
 $save_mgmt_ref = new ReflectionMethod($settings, 'save_management_settings');
 $save_mgmt_ref->setAccessible(true);
 $save_mgmt_ref->invoke(
@@ -514,18 +519,11 @@ $save_mgmt_ref->invoke(
         'wpcomments_ai_moderation'             => '1',
     )
 );
-$assert(1 === (int) get_option('wpcomments_enable_frequently_replies', 0), 'free frequently_replies toggle stays writable when S2 gates are locked');
-$assert(0 === (int) get_option('wpcomments_wpcy_suite_sync', 0), 'server-side guard rejects forged wpcomments_wpcy_suite_sync=1 when locked');
-$assert(0 === (int) get_option('wpcomments_ai_moderation', 0), 'server-side guard rejects forged wpcomments_ai_moderation=1 when locked');
-$assert(0 === $settings->sanitize_wpcy_gated_checkbox('1'), 'sanitize_wpcy_gated_checkbox rejects 1 when locked');
-$assert(0 === $settings->sanitize_wpmind_gated_checkbox('1'), 'sanitize_wpmind_gated_checkbox rejects 1 when locked');
+$assert(1 === (int) get_option('wpcomments_enable_frequently_replies', 0), 'free frequently_replies toggle stays writable');
+$assert(0 === (int) get_option('wpcomments_wpcy_suite_sync', 0), 'dead wpcomments_wpcy_suite_sync key is ignored on save');
+$assert(0 === (int) get_option('wpcomments_ai_moderation', 0), 'dead wpcomments_ai_moderation key is ignored on save');
 
-// Preserve pre-existing true value when locked.
-update_option('wpcomments_ai_moderation', 1);
-$save_mgmt_ref->invoke($settings, array('wpcomments_ai_moderation' => '0'));
-$assert(1 === (int) get_option('wpcomments_ai_moderation', 0), 'server-side guard preserves pre-existing wpcomments_ai_moderation=1 when locked');
-
-// 8.5 Unlocked state: active filters unlock both gates, enable controls, and allow saving.
+// 8.5 Unlocked state: active filters switch ecosystem_card gates to unlocked + 已联动.
 unset(
     $GLOBALS['wpcomments_ui_test']['filters']['wenpai_is_wp_china_yes_active'],
     $GLOBALS['wpcomments_ui_test']['filters']['wenpai_is_wpmind_active']
@@ -533,22 +531,10 @@ unset(
 add_filter('wenpai_is_wp_china_yes_active', static function () { return true; });
 add_filter('wenpai_is_wpmind_active', static function () { return true; });
 ob_start();
-$tab_ref->invoke($settings, 'management');
-$mgmt_unlocked = (string) ob_get_clean();
-$assert(2 <= substr_count($mgmt_unlocked, 'data-wenpai-unlock-state="unlocked"'), 'management tab switches both unlock gates to unlocked when active');
-$assert(false !== strpos($mgmt_unlocked, '已联动'), 'management tab displays 已联动 pill when active');
-$assert(0 === preg_match('/id="wpcomments-wpcy-suite-sync"[^>]*disabled/', $mgmt_unlocked), 'management tab enables wpcomments_wpcy_suite_sync switch when active');
-$assert(0 === preg_match('/id="wpcomments-ai-moderation"[^>]*disabled/', $mgmt_unlocked), 'management tab enables wpcomments_ai_moderation switch when active');
-
-$save_mgmt_ref->invoke(
-    $settings,
-    array(
-        'wpcomments_wpcy_suite_sync' => '1',
-        'wpcomments_ai_moderation'   => '1',
-    )
-);
-$assert(1 === (int) get_option('wpcomments_wpcy_suite_sync', 0), 'unlocked save persists wpcomments_wpcy_suite_sync=1');
-$assert(1 === (int) get_option('wpcomments_ai_moderation', 0), 'unlocked save persists wpcomments_ai_moderation=1');
+$tab_ref->invoke($settings, 'advanced');
+$adv_unlocked = (string) ob_get_clean();
+$assert(2 <= substr_count($adv_unlocked, 'data-wenpai-unlock-state="unlocked"'), 'advanced tab ecosystem_card switches both gates to unlocked when active');
+$assert(false !== strpos($adv_unlocked, '已联动'), 'advanced tab ecosystem_card displays 已联动 pill when active');
 
 // 8.6 White-label hides wpcy.com and wenpai.org links inside unlock gates.
 unset(

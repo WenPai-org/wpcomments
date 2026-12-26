@@ -73,8 +73,8 @@ class WPComments_Email_Notification {
     
     public function add_admin_menu() {
         add_comments_page(
-            '评论订阅管理',
-            '评论订阅',
+            __('评论订阅管理', 'wpcomments'),
+            __('评论订阅', 'wpcomments'),
             'manage_options',
             'wpcomments_email_subscriptions',
             array($this, 'output_admin_subscriptions_page')
@@ -91,12 +91,26 @@ class WPComments_Email_Notification {
         $subscriptions_table = new WPComments_Subscriptions_Table();
         $subscriptions_table->prepare_items();
         
-        echo '<div class="wrap">';
-        echo '<h1>评论订阅管理</h1>';
+        WPComments_Suite_Integration::open_secondary_shell(
+            __('订阅列表', 'wpcomments'),
+            __('查看和管理评论回复邮件订阅记录。', 'wpcomments'),
+            'subscriptions'
+        );
+        if (class_exists('Wenpai_Admin_UI', false)) {
+            \Wenpai_Admin_UI::card_open(
+                array(
+                    'title' => __('评论订阅管理', 'wpcomments'),
+                    'icon'  => 'feedback',
+                )
+            );
+        }
         echo '<form method="post">';
         $subscriptions_table->display();
         echo '</form>';
-        echo '</div>';
+        if (class_exists('Wenpai_Admin_UI', false)) {
+            \Wenpai_Admin_UI::card_close();
+        }
+        WPComments_Suite_Integration::close_secondary_shell();
     }
     
     public function output_admin_settings_page(array $args = array()) {
@@ -108,7 +122,7 @@ class WPComments_Email_Notification {
         $subs_btn           = class_exists('Wenpai_Admin_UI', false)
             ? \Wenpai_Admin_UI::button_html(
                 array(
-                    'label'   => __('查看订阅列表', 'wpcomments'),
+                    'label'   => __('订阅列表', 'wpcomments'),
                     'href'    => $subscriptions_url,
                     'variant' => 'ghost',
                     'size'    => 'sm',

@@ -79,19 +79,18 @@
             commentField.closest('form').on('submit', function(e) {
                 var currentLength = commentField.val().length;
                 
-                if (currentLength < minChars) {
+                var $err = commentField.siblings('.wpcomments-limiter-error');
+                if (currentLength < minChars || currentLength > maxChars) {
                     e.preventDefault();
-                    alert(wpcommentsLimiter.minMessage);
+                    var msg = currentLength < minChars ? wpcommentsLimiter.minMessage : wpcommentsLimiter.maxMessage;
+                    if (!$err.length) {
+                        $err = $('<p class="wpcomments-limiter-error" role="alert"></p>').insertAfter(commentField);
+                    }
+                    $err.text(msg);
                     commentField.focus();
                     return false;
                 }
-                
-                if (currentLength > maxChars) {
-                    e.preventDefault();
-                    alert(wpcommentsLimiter.maxMessage);
-                    commentField.focus();
-                    return false;
-                }
+                $err.remove();
             });
         }
     });

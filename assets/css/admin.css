@@ -9,13 +9,13 @@
     padding: var(--wenpai-space-4);
     border: 1px solid var(--wenpai-line);
     border-radius: var(--wenpai-radius);
-    background: var(--wenpai-bg-muted);
+    background: var(--wenpai-surface-soft);
 }
 
 .wpcomments-admin .wpcomments-net-group__title {
     padding: 0 var(--wenpai-space-1-5);
     color: var(--wenpai-ink);
-    font-size: var(--wenpai-text-sm);
+    font-size: var(--wenpai-text-caption);
     font-weight: 400;
 }
 
@@ -24,7 +24,7 @@
     align-items: center;
     gap: var(--wenpai-space-2);
     color: var(--wenpai-ink);
-    font-size: var(--wenpai-text-sm);
+    font-size: var(--wenpai-text-caption);
     cursor: pointer;
 }
 

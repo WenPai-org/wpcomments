@@ -1,11 +1,11 @@
 .wpcomments-frequently-replies-page {
-    --wpcomments-fr-card: #ffffff;
-    --wpcomments-fr-line-strong: #c3c4c7;
-    --wpcomments-fr-line-soft: #f0f0f1;
-    --wpcomments-fr-ico-muted: #787c82;
-    --wpcomments-fr-ink-3: #646970;
-    --wpcomments-fr-bad-ink: #b32d2e;
-    --wpcomments-fr-bad: #dc3232;
+    --wpcomments-fr-card: var(--wenpai-card);
+    --wpcomments-fr-line-strong: var(--wenpai-line-strong);
+    --wpcomments-fr-line-soft: var(--wenpai-line-soft);
+    --wpcomments-fr-ico-muted: var(--wenpai-mute);
+    --wpcomments-fr-ink-3: var(--wenpai-ink-3);
+    --wpcomments-fr-bad-ink: var(--wenpai-bad-ink);
+    --wpcomments-fr-bad: var(--wenpai-bad);
     --wpcomments-fr-space-2: 8px;
     --wpcomments-fr-space-2-5: 10px;
     --wpcomments-fr-space-3: 12px;
@@ -173,4 +173,19 @@
     .postbox .form-table textarea {
         max-width: 100%;
     }
+}
+
+.wpcomments-fr-item {
+    border: 1px solid var(--wenpai-line);
+    border-radius: var(--wenpai-radius);
+    padding: var(--wenpai-space-4);
+    background: var(--wenpai-card);
+}
+.wpcomments-fr-item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--wenpai-space-2);
+    border-bottom: 1px solid var(--wenpai-line-soft);
+    margin-bottom: var(--wenpai-space-2);
 }

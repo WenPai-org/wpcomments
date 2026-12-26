@@ -160,7 +160,7 @@ trait WPComments_Settings_Tabs_Core_Trait
                         'id'           => 'wpcomments-limiter-min-msg',
                         'label'        => __('字数不足提示', 'wpcomments'),
                         'tip'          => __('评论字数低于最小字符数时展示给访客的提示文案。', 'wpcomments'),
-                        'control_html' => '<input type="text" id="wpcomments-limiter-min-msg" name="wpcomments_comment_limiter_options[minimum_message]" value="' . esc_attr((string) ($limiter_options['minimum_message'] ?? __('Your comment is below the minimum allowed limit. Please try to be more expressive.', 'wpcomments'))) . '">',
+                        'control_html' => '<input type="text" id="wpcomments-limiter-min-msg" name="wpcomments_comment_limiter_options[minimum_message]" value="' . esc_attr((string) ($limiter_options['minimum_message'] ?? __('评论内容过短，请再多写几句。', 'wpcomments'))) . '">',
                     )
                 );
                 echo $field_row_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
@@ -169,7 +169,7 @@ trait WPComments_Settings_Tabs_Core_Trait
                         'id'           => 'wpcomments-limiter-max-msg',
                         'label'        => __('字数超限提示', 'wpcomments'),
                         'tip'          => __('评论字数超过最大字符数时展示给访客的提示文案。', 'wpcomments'),
-                        'control_html' => '<input type="text" id="wpcomments-limiter-max-msg" name="wpcomments_comment_limiter_options[maximum_message]" value="' . esc_attr((string) ($limiter_options['maximum_message'] ?? __('Your comment exceeds the maximum limit allowed. Please try to reduce it.', 'wpcomments'))) . '">',
+                        'control_html' => '<input type="text" id="wpcomments-limiter-max-msg" name="wpcomments_comment_limiter_options[maximum_message]" value="' . esc_attr((string) ($limiter_options['maximum_message'] ?? __('评论内容超出字数上限，请适当精简。', 'wpcomments'))) . '">',
                     )
                 );
                 echo $field_row_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in field_row_html().
@@ -228,7 +228,7 @@ trait WPComments_Settings_Tabs_Core_Trait
         $reports_btn = ($report_enabled && class_exists('Wenpai_Admin_UI', false))
             ? \Wenpai_Admin_UI::button_html(
                 array(
-                    'label'   => __('查看举报记录', 'wpcomments'),
+                    'label'   => __('举报记录', 'wpcomments'),
                     'href'    => admin_url('edit-comments.php?page=wpcomments-reports'),
                     'variant' => 'ghost',
                     'size'    => 'sm',

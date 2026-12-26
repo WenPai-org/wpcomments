@@ -1,5 +1,5 @@
 :root {
-  --wpcomments-carb-text-color: rgba(0, 0, 0, .6);
+  --wpcomments-carb-text-color: currentColor;
   --wpcomments-carb-1: #c1e7f1;
   --wpcomments-carb-2: #c1f1d1;
   --wpcomments-carb-3: #fdf5c5;
@@ -61,7 +61,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --wpcomments-carb-text-color: rgba(255, 255, 255, .8);
+    --wpcomments-carb-text-color: currentColor;
     --wpcomments-carb-1: #2a5a6b;
     --wpcomments-carb-2: #2a6b3a;
     --wpcomments-carb-3: #6b5a2a;

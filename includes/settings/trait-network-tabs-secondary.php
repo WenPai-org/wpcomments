@@ -85,7 +85,7 @@ trait WPComments_Network_Tabs_Secondary_Trait
             if (class_exists('Wenpai_Admin_UI', false)) {
                 \Wenpai_Admin_UI::card_close();
             }
-            $this->render_submit_bar(__('保存管理设置', 'wpcomments'));
+            $this->render_submit_bar(__('保存设置', 'wpcomments'));
             ?>
         </form>
         <?php
@@ -126,7 +126,7 @@ trait WPComments_Network_Tabs_Secondary_Trait
             if (class_exists('Wenpai_Admin_UI', false)) {
                 \Wenpai_Admin_UI::card_close();
             }
-            $this->render_submit_bar(__('保存通知设置', 'wpcomments'));
+            $this->render_submit_bar(__('保存设置', 'wpcomments'));
             ?>
         </form>
         <?php

@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo esc_html($subject); ?></title>
-    <style>
+    <style><?php /* wenpai-lint-disable-line inline-style -- Transactional email template requires CSS. */ ?>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
             line-height: 1.6;

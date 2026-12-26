@@ -166,7 +166,7 @@ trait WPComments_Network_Tabs_Primary_Trait
                 'wpcomments_network_enforce',
                 __('强制使用网络设置', 'wpcomments'),
                 $network_enforce,
-                __('开启后，子站点隐藏 WPComments 设置页面，所有评论设置完全由网络管理员统一维护。', 'wpcomments'),
+                __('开启后，子站点隐藏评论设置页面，所有评论设置完全由网络管理员统一维护。', 'wpcomments'),
                 'shield-check',
                 false,
                 __('开启后将隐藏所有子站点的独立设置页。', 'wpcomments')
@@ -319,7 +319,7 @@ trait WPComments_Network_Tabs_Primary_Trait
             if (class_exists('Wenpai_Admin_UI', false)) {
                 \Wenpai_Admin_UI::card_close();
             }
-            $this->render_submit_bar(__('保存基础设置', 'wpcomments'));
+            $this->render_submit_bar(__('保存设置', 'wpcomments'));
             ?>
         </form>
         <?php
@@ -433,7 +433,7 @@ trait WPComments_Network_Tabs_Primary_Trait
             if (class_exists('Wenpai_Admin_UI', false)) {
                 \Wenpai_Admin_UI::card_close();
             }
-            $this->render_submit_bar(__('保存功能设置', 'wpcomments'));
+            $this->render_submit_bar(__('保存设置', 'wpcomments'));
             ?>
         </form>
         <?php

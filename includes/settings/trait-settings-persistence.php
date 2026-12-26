@@ -296,19 +296,7 @@ trait WPComments_Settings_Persistence_Trait
                 update_option($key, !empty($request[$key]) ? 1 : 0);
             }
         }
-        if (
-            !$this->is_option_network_locked('wpcomments_wpcy_suite_sync')
-            && self::is_required_plugin_active('wp-china-yes')
-        ) {
-            update_option('wpcomments_wpcy_suite_sync', !empty($request['wpcomments_wpcy_suite_sync']) ? 1 : 0);
-        }
-        if (
-            !$this->is_option_network_locked('wpcomments_ai_moderation')
-            && self::is_required_plugin_active('wpmind')
-        ) {
-            update_option('wpcomments_ai_moderation', !empty($request['wpcomments_ai_moderation']) ? 1 : 0);
-        }
-    }
+}
 
     /**
      * Save notifications tab settings (master switch + email notification detail options).

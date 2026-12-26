@@ -15,8 +15,12 @@ if (!defined('ABSPATH')) {
 /**
  * Integrates WPComments with WenPai Leaf (WPCY) display, service status, and site diagnostics.
  */
+require_once __DIR__ . '/settings/trait-secondary-shell.php';
+
 final class WPComments_Suite_Integration
 {
+    use WPComments_Secondary_Shell_Trait;
+
     /**
      * Settings page slug.
      *
@@ -109,10 +113,10 @@ final class WPComments_Suite_Integration
         $defaults = array(
             'brand'        => __('文派品注', 'wpcomments'),
             'plugin_name'  => 'WPComments',
-            'menu_label'   => __('文派品注', 'wpcomments'),
+            'menu_label'   => __('品注', 'wpcomments'),
             'homepage_url' => 'https://wpcy.com/comments',
             'docs_url'     => 'https://wpcy.com/document',
-            'feedback_url' => 'https://wpcy.com/support',
+            'feedback_url' => 'https://meta.cyberforums.com/c/wenpai-org/2',
             'whitelabel'   => false,
         );
 
@@ -435,7 +439,7 @@ final class WPComments_Suite_Integration
     }
 
     /**
-     * Render a kit two-column field row (.wenpai-field.field.wenpai-field--row) without form-table.
+     * Render a kit two-column field row (.wenpai-field.field.wenpai-field--row) using kit layout primitives.
      *
      * @param array<string, mixed> $args Field row arguments.
      * @return string

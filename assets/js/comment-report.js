@@ -10,14 +10,21 @@
             var commentId = $button.data('comment-id');
             
             if (!commentId) {
-                alert(wpcommentsReport.errorMessage);
+                showMessage(wpcommentsReport.errorMessage, 'error');
                 return;
             }
             
-            // 确认对话框
-            if (!confirm('确定要举报这条评论吗？')) {
+            // 两步内联确认，避免阻塞式原生弹窗
+            if (!$button.data('wpcommentsConfirmArmed')) {
+                $button.data('wpcommentsConfirmArmed', true).text(wpcommentsReport.confirmText || '再次点击确认举报');
+                setTimeout(function() {
+                    if ($button.data('wpcommentsConfirmArmed')) {
+                        $button.data('wpcommentsConfirmArmed', false).text(wpcommentsReport.reportText || '举报');
+                    }
+                }, 5000);
                 return;
             }
+            $button.data('wpcommentsConfirmArmed', false);
             
             // 禁用按钮，防止重复点击
             $button.prop('disabled', true).text('处理中...');

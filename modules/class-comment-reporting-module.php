@@ -117,14 +117,14 @@ class Comment_Reporting_Module implements WPComments_Module_Interface {
     
     public function render_reports_page() {
         global $wpdb;
-        
-        $table_name = reports_table_name(true);
+
+        $table_name     = reports_table_name(true);
         $comments_table = $wpdb->comments;
         if (1 !== preg_match('/^[A-Za-z0-9_]+$/D', $comments_table)) {
             wp_die(esc_html__('Invalid WordPress database prefix.', 'wpcomments'));
         }
         $comments_table = '`' . $comments_table . '`';
-        $reports = wp_cache_get('admin_reports', 'wpcomments');
+        $reports        = wp_cache_get('admin_reports', 'wpcomments');
         if (false === $reports) {
             $sql = 'SELECT r.*, c.comment_content, c.comment_author, c.comment_date '
                 . 'FROM ' . $table_name . ' r '
@@ -134,14 +134,43 @@ class Comment_Reporting_Module implements WPComments_Module_Interface {
             $reports = $wpdb->get_results($sql);
             wp_cache_set('admin_reports', $reports, 'wpcomments', MINUTE_IN_SECONDS);
         }
-        
-        echo '<div class="wrap">';
-        echo '<h1>' . esc_html__('评论举报', 'wpcomments') . '</h1>';
-        
-        if (empty($reports)) {
-            echo '<p>' . esc_html__('暂无举报记录', 'wpcomments') . '</p>';
+        $all_reports = is_array($reports) ? $reports : array();
+        $per_page    = 12;
+        $total       = count($all_reports);
+        $total_pages = max(1, (int) ceil($total / $per_page));
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination parameter.
+        $paged       = isset($_GET['paged']) ? max(1, min($total_pages, absint($_GET['paged']))) : 1;
+        $page_items  = array_slice($all_reports, ($paged - 1) * $per_page, $per_page);
+
+        WPComments_Suite_Integration::open_secondary_shell(
+            __('举报记录', 'wpcomments'),
+            __('集中复核访客提交的评论举报。', 'wpcomments'),
+            'reports'
+        );
+
+        if (class_exists('Wenpai_Admin_UI', false)) {
+            \Wenpai_Admin_UI::card_open(
+                array(
+                    'title' => __('评论举报列表', 'wpcomments'),
+                    'icon'  => 'shield-check',
+                )
+            );
+        }
+
+        if (empty($page_items)) {
+            if (class_exists('Wenpai_Admin_UI', false)) {
+                \Wenpai_Admin_UI::empty_state(
+                    array(
+                        'icon'  => 'shield-check',
+                        'title' => __('暂无举报记录', 'wpcomments'),
+                        'desc'  => __('当前没有待处理的评论举报。', 'wpcomments'),
+                    )
+                );
+            } else {
+                echo '<p>' . esc_html__('暂无举报记录', 'wpcomments') . '</p>';
+            }
         } else {
-            echo '<table class="wp-list-table widefat fixed striped">';
+            echo '<table class="tbl">';
             echo '<thead><tr>';
             echo '<th>' . esc_html__('评论内容', 'wpcomments') . '</th>';
             echo '<th>' . esc_html__('评论作者', 'wpcomments') . '</th>';
@@ -149,23 +178,36 @@ class Comment_Reporting_Module implements WPComments_Module_Interface {
             echo '<th>' . esc_html__('举报时间', 'wpcomments') . '</th>';
             echo '<th>' . esc_html__('操作', 'wpcomments') . '</th>';
             echo '</tr></thead><tbody>';
-            
-            foreach ($reports as $report) {
+
+            foreach ($page_items as $report) {
                 echo '<tr>';
                 echo '<td>' . esc_html(wp_trim_words((string) $report->comment_content, 20)) . '</td>';
-                echo '<td>' . esc_html($report->comment_author) . '</td>';
-                echo '<td>' . esc_html($report->reason) . '</td>';
-                echo '<td>' . esc_html($report->report_date) . '</td>';
-                echo '<td><a href="' . esc_url(admin_url('comment.php?action=editcomment&c=' . absint($report->comment_id))) . '">' . esc_html__('查看评论', 'wpcomments') . '</a></td>';
+                echo '<td>' . esc_html((string) $report->comment_author) . '</td>';
+                echo '<td>' . esc_html((string) $report->reason) . '</td>';
+                echo '<td>' . esc_html((string) $report->report_date) . '</td>';
+                echo '<td><a class="btn btn-ghost btn-sm" href="' . esc_url(admin_url('comment.php?action=editcomment&c=' . absint($report->comment_id))) . '">' . esc_html__('查看评论', 'wpcomments') . '</a></td>';
                 echo '</tr>';
             }
-            
+
             echo '</tbody></table>';
+
+            if ($total_pages > 1 && class_exists('Wenpai_Admin_UI', false) && method_exists('Wenpai_Admin_UI', 'pagination_html')) {
+                echo \Wenpai_Admin_UI::pagination_html(
+                    array(
+                        'current'  => $paged,
+                        'total'    => $total_pages,
+                        'base_url' => admin_url('edit-comments.php?page=wpcomments-reports'),
+                    )
+                ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside Wenpai_Admin_UI::pagination_html().
+            }
         }
-        
-        echo '</div>';
+
+        if (class_exists('Wenpai_Admin_UI', false)) {
+            \Wenpai_Admin_UI::card_close();
+        }
+        WPComments_Suite_Integration::close_secondary_shell();
     }
-    
+
     private function get_user_ip_hash() {
         $ip = isset($_SERVER['REMOTE_ADDR'])
             ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR']))

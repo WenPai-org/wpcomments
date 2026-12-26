@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo esc_html($subject); ?></title>
-    <style>
+    <style><?php /* wenpai-lint-disable-line inline-style -- Transactional email template requires CSS. */ ?>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
             line-height: 1.6;
@@ -145,7 +145,7 @@ if ( ! defined( 'ABSPATH' ) ) {
         <div class="footer">
             <p>此邮件由 <?php echo esc_html(get_bloginfo('name')); ?> 自动发送</p>
             <p>网站地址：<a href="<?php echo esc_url(home_url()); ?>"><?php echo esc_url(home_url()); ?></a></p>
-            <p style="margin-top: 15px; font-size: 11px; color: #999;">
+            <p style="margin-top: 15px; font-size: 11px; color: #999;"><?php /* wenpai-lint-disable-line inline-style -- Transactional email template requires inline style. */ ?>
                 如果确认按钮无法点击，请复制以下链接到浏览器地址栏：<br>
                 <?php echo esc_url($confirm_url); ?>
             </p>

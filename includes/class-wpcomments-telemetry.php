@@ -19,6 +19,7 @@ final class WPComments_Telemetry {
 	public const POST_ACTION   = 'wpcomments_save_telemetry';
 	public const NONCE_ACTION  = 'wpcomments_telemetry_opt_in';
 	public const ENDPOINT_URL  = 'https://updates.wenpai.net/api/v1/telemetry';
+	public const CRON_HOOK     = 'wenpai_core_usage_beacon_wpcomments';
 
 	/**
 	 * Whether admin_post handler is registered.
@@ -82,10 +83,10 @@ final class WPComments_Telemetry {
 	public static function set_opt_in( bool $enabled ): bool {
 		if ( function_exists( 'update_option' ) ) {
 			update_option( self::OPT_IN_OPTION, $enabled ? 1 : 0, false );
-		if ( class_exists( '\WenPai\PluginCore\Ecosystem\EcoServiceGuard' ) ) {
-			$guard = new \WenPai\PluginCore\Ecosystem\EcoServiceGuard( 'wpcomments', array( 'telemetry_usage' ) );
-			$guard->set_service_enabled( 'telemetry_usage', $enabled );
 		}
+		if ( class_exists( '\WenPai\PluginCore\Ecosystem\EcoServiceGuard' ) && class_exists( '\WenPai\PluginCore\Telemetry\UsageBeacon' ) ) {
+			$guard = new \WenPai\PluginCore\Ecosystem\EcoServiceGuard( 'wpcomments', array( \WenPai\PluginCore\Telemetry\UsageBeacon::SERVICE_ID ) );
+			$guard->set_service_enabled( \WenPai\PluginCore\Telemetry\UsageBeacon::SERVICE_ID, $enabled );
 		}
 		if ( class_exists( '\WenPai\PluginCore\Ecosystem\SuiteRegistrar' ) ) {
 			$beacon = \WenPai\PluginCore\Ecosystem\SuiteRegistrar::beacon( 'wpcomments' );
@@ -93,7 +94,21 @@ final class WPComments_Telemetry {
 				$beacon->register_cron();
 			}
 		}
+		if ( ! $enabled ) {
+			self::clear_scheduled_cron();
+		}
 		return true;
+	}
+
+	/**
+	 * Clear scheduled UsageBeacon cron hook on opt-out or deactivation.
+	 *
+	 * @return void
+	 */
+	public static function clear_scheduled_cron(): void {
+		if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
+			wp_clear_scheduled_hook( self::CRON_HOOK );
+		}
 	}
 
 	/**

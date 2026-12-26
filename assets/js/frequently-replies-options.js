@@ -25,7 +25,7 @@ repliesItemContainer.addEventListener('click', function(e) {
     if (e.target.classList.contains('wpcomments-remove') || e.target.closest('.wpcomments-remove')) {
         e.preventDefault();
         
-        var postbox = e.target.closest('.postbox');
+        var postbox = e.target.closest('.reply-item');
         var titleInput = postbox.querySelector('input[type="text"]');
         var contentTextarea = postbox.querySelector('textarea');
         
@@ -68,45 +68,18 @@ form.addEventListener('submit', function(e) {
 });
 
 function wfrNewReply(index) {
-    return '<div class="postbox reply-item">' +
-        '<div class="postbox-header">' +
-            '<h2 class="hndle">' +
-                '<span>' + wpcommentsFrequentlyRepliesOptions.i18n.new_reply + '</span>' +
-            '</h2>' +
-            '<div class="handle-actions">' +
-                '<button type="button" class="handlediv" aria-expanded="true">' +
-                    '<span class="screen-reader-text">' + wpcommentsFrequentlyRepliesOptions.i18n.toggle_panel + '</span>' +
-                    '<span class="toggle-indicator" aria-hidden="true"></span>' +
-                '</button>' +
-                '<button type="button" class="wpcomments-remove button-link-delete">' +
-                    '<span class="dashicons dashicons-trash"></span>' +
-                    '<span class="screen-reader-text">' + wpcommentsFrequentlyRepliesOptions.i18n.remove + '</span>' +
-                '</button>' +
-            '</div>' +
+    return '<div class="reply-item wpcomments-fr-item">' +
+        '<div class="wpcomments-fr-item-head">' +
+            '<span>' + wpcommentsFrequentlyRepliesOptions.i18n.new_reply + '</span>' +
+            '<button type="button" class="wpcomments-remove btn btn-ghost btn-sm">' + wpcommentsFrequentlyRepliesOptions.i18n.remove + '</button>' +
         '</div>' +
-        '<div class="inside">' +
-            '<table class="form-table" role="presentation">' +
-                '<tbody>' +
-                    '<tr>' +
-                        '<th scope="row">' +
-                            '<label for="replytitle-' + index + '">' + wpcommentsFrequentlyRepliesOptions.i18n.title + '</label>' +
-                        '</th>' +
-                        '<td>' +
-                            '<input type="text" name="replies[' + index + '][title]" class="regular-text" id="replytitle-' + index + '" value="" placeholder="' + wpcommentsFrequentlyRepliesOptions.i18n.title_placeholder + '">' +
-                            '<p class="description">' + wpcommentsFrequentlyRepliesOptions.i18n.title_description + '</p>' +
-                        '</td>' +
-                    '</tr>' +
-                    '<tr>' +
-                        '<th scope="row">' +
-                            '<label for="replycontent-' + index + '">' + wpcommentsFrequentlyRepliesOptions.i18n.content + '</label>' +
-                        '</th>' +
-                        '<td>' +
-                            '<textarea name="replies[' + index + '][content]" id="replycontent-' + index + '" rows="5" cols="50" placeholder="' + wpcommentsFrequentlyRepliesOptions.i18n.content_placeholder + '"></textarea>' +
-                            '<p class="description">' + wpcommentsFrequentlyRepliesOptions.i18n.content_description + '</p>' +
-                        '</td>' +
-                    '</tr>' +
-                '</tbody>' +
-            '</table>' +
+        '<div class="wenpai-field field wenpai-field--row">' +
+            '<div class="field-label"><label class="wenpai-field__label" for="replytitle-' + index + '">' + wpcommentsFrequentlyRepliesOptions.i18n.title + '</label></div>' +
+            '<div class="field-ctl"><input type="text" name="replies[' + index + '][title]" id="replytitle-' + index + '" value="" placeholder="' + wpcommentsFrequentlyRepliesOptions.i18n.title_placeholder + '"></div>' +
+        '</div>' +
+        '<div class="wenpai-field field wenpai-field--row">' +
+            '<div class="field-label"><label class="wenpai-field__label" for="replycontent-' + index + '">' + wpcommentsFrequentlyRepliesOptions.i18n.content + '</label></div>' +
+            '<div class="field-ctl"><textarea name="replies[' + index + '][content]" id="replycontent-' + index + '" rows="4" placeholder="' + wpcommentsFrequentlyRepliesOptions.i18n.content_placeholder + '"></textarea></div>' +
         '</div>' +
     '</div>';
 }

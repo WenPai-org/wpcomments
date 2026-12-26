@@ -29,7 +29,7 @@ trait WPComments_Settings_Tabs_Extra_Trait
         $freq_btn = ($freq_enabled && class_exists('Wenpai_Admin_UI', false))
             ? \Wenpai_Admin_UI::button_html(
                 array(
-                    'label'   => __('管理常用回复', 'wpcomments'),
+                    'label'   => __('常用回复', 'wpcomments'),
                     'href'    => admin_url('edit-comments.php?page=wpcomments-frequently-replies'),
                     'variant' => 'ghost',
                     'size'    => 'sm',
@@ -40,7 +40,7 @@ trait WPComments_Settings_Tabs_Extra_Trait
         $delete_btn = ($delete_enabled && class_exists('Wenpai_Admin_UI', false))
             ? \Wenpai_Admin_UI::button_html(
                 array(
-                    'label'   => __('打开清理工具', 'wpcomments'),
+                    'label'   => __('待审清理', 'wpcomments'),
                     'href'    => admin_url('edit-comments.php?page=wpcomments-delete-pending'),
                     'variant' => 'ghost',
                     'size'    => 'sm',
@@ -64,15 +64,15 @@ trait WPComments_Settings_Tabs_Extra_Trait
             $this->render_toggle_row(
                 'wpcomments_enable_frequently_replies',
                 __('常用回复模板', 'wpcomments'),
-                __('在「评论 → 常用回复」独立页面维护快捷短语，回复评论时可一键插入预设内容。', 'wpcomments'),
+                __('在「评论 → 常用回复」独立页面维护快捷短语，回复评论时可快速插入预设内容。', 'wpcomments'),
                 'feedback',
-                $freq_enabled ? __('独立管理页位于后台「评论 → 常用回复」菜单下。', 'wpcomments') : '',
+                '',
                 $freq_btn
             );
             $this->render_toggle_row(
                 'wpcomments_enable_delete_pending',
                 __('批量清理待审核评论', 'wpcomments'),
-                __('开启后在「评论 → 删除待审核评论」提供一键清空待审核评论工具。', 'wpcomments'),
+                __('开启后在「评论 → 删除待审核评论」提供批量清空待审核评论工具。', 'wpcomments'),
                 'tools',
                 '',
                 $delete_btn
@@ -98,89 +98,7 @@ trait WPComments_Settings_Tabs_Extra_Trait
             if (class_exists('Wenpai_Admin_UI', false)) {
                 \Wenpai_Admin_UI::card_close();
 
-                $display       = WPComments_Suite_Integration::display();
-                $whitelabel    = !empty($display['whitelabel']);
-                $wpcy_active   = self::is_required_plugin_active('wp-china-yes');
-                $wpmind_active = self::is_required_plugin_active('wpmind');
-                $wpcy_sync_on  = !empty(get_option('wpcomments_wpcy_suite_sync', 0));
-                $ai_mod_on     = !empty(get_option('wpcomments_ai_moderation', 0));
-
-                \Wenpai_Admin_UI::card_open(
-                    array(
-                        'title' => __('生态协同与 AI 智能复核', 'wpcomments'),
-                        'icon'  => 'sparkle',
-                        'tile'  => false,
-                        'tight' => true,
-                    )
-                );
-
-                \Wenpai_Admin_UI::row(
-                    array(
-                        'icon'         => 'plug',
-                        'title'        => __('套件白标与诊断汇总', 'wpcomments'),
-                        'tip'          => __('隐藏官方外链、收纳至统一文派菜单，并将评论拦截与举报状态汇总至全站诊断。', 'wpcomments'),
-                        'class'        => $wpcy_active ? '' : 'is-disabled',
-                        'attrs'        => array(
-                            'data-wenpai-requires-plugin' => 'wp-china-yes',
-                            'data-wenpai-plugin-locked'   => $wpcy_active ? '0' : '1',
-                        ),
-                        'control_html' => WPComments_Suite_Integration::switch_html(
-                            array(
-                                'id'       => 'wpcomments-wpcy-suite-sync',
-                                'name'     => 'wpcomments_wpcy_suite_sync',
-                                'checked'  => $wpcy_sync_on,
-                                'disabled' => !$wpcy_active,
-                            )
-                        ),
-                    )
-                );
-                \Wenpai_Admin_UI::unlock_gate(
-                    array(
-                        'requires_plugin' => 'wp-china-yes',
-                        'active'          => $wpcy_active,
-                        'feature_desc'    => $wpcy_active
-                            ? __('已联动文派叶子，白标与诊断同步已就绪。', 'wpcomments')
-                            : __('启用文派叶子，隐藏官方链并汇总评论状态。', 'wpcomments'),
-                        'manage_label'    => __('打开设置', 'wpcomments'),
-                        'inline'          => true,
-                        'whitelabel'      => $whitelabel,
-                    )
-                );
-
-                \Wenpai_Admin_UI::row(
-                    array(
-                        'icon'         => 'sparkle',
-                        'title'        => __('AI 垃圾评论复核与回复草稿', 'wpcomments'),
-                        'tip'          => __('复用站内统一模型路由，自动复核疑似垃圾评论并辅助生成常用回复草稿。', 'wpcomments'),
-                        'class'        => $wpmind_active ? '' : 'is-disabled',
-                        'attrs'        => array(
-                            'data-wenpai-requires-plugin' => 'wpmind',
-                            'data-wenpai-plugin-locked'   => $wpmind_active ? '0' : '1',
-                        ),
-                        'control_html' => WPComments_Suite_Integration::switch_html(
-                            array(
-                                'id'       => 'wpcomments-ai-moderation',
-                                'name'     => 'wpcomments_ai_moderation',
-                                'checked'  => $ai_mod_on,
-                                'disabled' => !$wpmind_active,
-                            )
-                        ),
-                    )
-                );
-                \Wenpai_Admin_UI::unlock_gate(
-                    array(
-                        'requires_plugin' => 'wpmind',
-                        'active'          => $wpmind_active,
-                        'feature_desc'    => $wpmind_active
-                            ? __('已联动文派心思统一模型路由。', 'wpcomments')
-                            : __('启用文派心思，复用模型路由执行语义复核。', 'wpcomments'),
-                        'manage_label'    => __('打开设置', 'wpcomments'),
-                        'inline'          => true,
-                        'whitelabel'      => $whitelabel,
-                    )
-                );
-
-                \Wenpai_Admin_UI::card_close();
+                
             }
             ?>
 
@@ -282,6 +200,34 @@ trait WPComments_Settings_Tabs_Extra_Trait
                 );
                 \Wenpai_Admin_UI::card_close();
 
+                if (method_exists('Wenpai_Admin_UI', 'ecosystem_card')) {
+                    $adv_display = WPComments_Suite_Integration::display();
+                    \Wenpai_Admin_UI::ecosystem_card(
+                        array(
+                            array(
+                                'requires_plugin' => 'wp-china-yes',
+                                'feature_title'   => __('文派叶子生态中枢', 'wpcomments'),
+                                'feature_desc'    => __('统一管理站点白标、菜单收纳与全站诊断汇总。', 'wpcomments'),
+                                'active_desc'     => __('已联动文派叶子，白标与诊断汇总已就绪。', 'wpcomments'),
+                                'cta_label'       => __('了解文派叶子', 'wpcomments'),
+                                'manage_label'    => __('打开设置', 'wpcomments'),
+                            ),
+                            array(
+                                'requires_plugin' => 'wpmind',
+                                'feature_title'   => __('文派心思模型路由', 'wpcomments'),
+                                'feature_desc'    => __('为站点提供统一的 AI 模型接入与智能治理能力。', 'wpcomments'),
+                                'active_desc'     => __('已联动文派心思统一模型路由。', 'wpcomments'),
+                                'cta_label'       => __('了解文派心思', 'wpcomments'),
+                                'manage_label'    => __('打开设置', 'wpcomments'),
+                            ),
+                        ),
+                        array(
+                            'caller_slug' => 'wpcomments',
+                            'whitelabel'  => !empty($adv_display['whitelabel']),
+                        )
+                    );
+                }
+
                 \Wenpai_Admin_UI::card_open(
                     array(
                         'title' => __('卸载数据策略', 'wpcomments'),
@@ -294,7 +240,7 @@ trait WPComments_Settings_Tabs_Extra_Trait
                         array(
                             'icon'  => 'info',
                             'title' => __('多站点卸载保护', 'wpcomments'),
-                            'desc'  => __('多站点卸载默认保留所有站点数据。仅可由运维人员在备份后通过 WPCOMMENTS_DELETE_DATA_ON_UNINSTALL 常量显式开启清理。', 'wpcomments'),
+                            'desc'  => __('多站点卸载默认保留所有站点数据，如需清理请备份后按运维文档说明操作。', 'wpcomments'),
                         )
                     );
                 } else {
@@ -397,7 +343,7 @@ trait WPComments_Settings_Tabs_Extra_Trait
                 'steps' => array(
                     array(
                         'title' => __('在哪里添加和管理常用回复模板？', 'wpcomments'),
-                        'body'  => __('在「管理工具」开启「常用回复模板」后，进入 WordPress 左侧菜单「评论 → 常用回复」独立页面创建和排序模板，审核评论时即可一键插入。', 'wpcomments'),
+                        'body'  => __('在「管理工具」开启「常用回复模板」后，进入 WordPress 左侧菜单「评论 → 常用回复」独立页面创建和排序模板，审核评论时即可快速插入。', 'wpcomments'),
                     ),
                     array(
                         'title' => __('评论被举报达到阈值后会发生什么？', 'wpcomments'),
@@ -442,6 +388,31 @@ trait WPComments_Settings_Tabs_Extra_Trait
             sprintf('Multisite: %s', is_multisite() ? 'yes' : 'no'),
         );
 
+        $diagnostics = array(
+            'title'     => __('环境与支持信息', 'wpcomments'),
+            'meta'      => sprintf('%1$s %2$s · PHP %3$s', $product_label, WPCOMMENTS_VERSION, PHP_VERSION),
+            'items'     => array(
+                array(
+                    'label' => __('当前版本', 'wpcomments'),
+                    'value' => WPCOMMENTS_VERSION,
+                ),
+                array(
+                    'label' => __('WordPress / PHP', 'wpcomments'),
+                    'value' => sprintf('WordPress %1$s · PHP %2$s', $wp_version, PHP_VERSION),
+                ),
+                array(
+                    'label' => __('已启用模块', 'wpcomments'),
+                    'value' => $modules_text,
+                ),
+                array(
+                    'label' => __('多站点环境', 'wpcomments'),
+                    'value' => is_multisite() ? __('是', 'wpcomments') : __('否', 'wpcomments'),
+                ),
+            ),
+            'copy_text' => implode("\n", $copy_lines),
+            'note'      => __('提交支持工单时可复制附带，不含敏感信息。', 'wpcomments'),
+        );
+
         \Wenpai_Admin_UI::help_page(
             array(
                 'slug'             => 'wpcomments',
@@ -450,31 +421,8 @@ trait WPComments_Settings_Tabs_Extra_Trait
                 'telemetry_opt_in' => class_exists(__NAMESPACE__ . '\\WPComments_Telemetry', false)
                     ? WPComments_Telemetry::help_page_config($display)
                     : array(),
-                'groups'      => $groups,
-                'diagnostics' => array(
-                    'title'     => __('环境与支持信息', 'wpcomments'),
-                    'meta'      => sprintf('%1$s %2$s · PHP %3$s', $product_label, WPCOMMENTS_VERSION, PHP_VERSION),
-                    'items'     => array(
-                        array(
-                            'label' => __('当前版本', 'wpcomments'),
-                            'value' => WPCOMMENTS_VERSION,
-                        ),
-                        array(
-                            'label' => __('WordPress / PHP', 'wpcomments'),
-                            'value' => sprintf('WordPress %1$s · PHP %2$s', $wp_version, PHP_VERSION),
-                        ),
-                        array(
-                            'label' => __('已启用模块', 'wpcomments'),
-                            'value' => $modules_text,
-                        ),
-                        array(
-                            'label' => __('多站点环境', 'wpcomments'),
-                            'value' => is_multisite() ? __('是', 'wpcomments') : __('否', 'wpcomments'),
-                        ),
-                    ),
-                    'copy_text' => implode("\n", $copy_lines),
-                    'note'      => __('提交支持工单时可复制附带，不含敏感信息。', 'wpcomments'),
-                ),
+                'groups'           => $groups,
+                'diagnostics'      => $diagnostics,
             )
         );
 

@@ -52,10 +52,11 @@ trait WPComments_Settings_Page_Shell_Trait
         $shell_args = array(
             'slug'           => 'wpcomments',
             'name'           => $display['brand'],
-            'mark_html'      => $kit_icon('feedback'),
+            'mark_html'      => WPComments_Suite_Integration::brand_mark_html($display),
             'home_url'       => WPComments_Suite_Integration::settings_url(array('tab' => 'basic')),
             'current'        => $active_tab,
             'row_icon_style' => 'bare',
+            'whitelabel'     => $whitelabel,
             'tabs'           => $shell_tabs,
             'help_url'       => WPComments_Suite_Integration::settings_url(array('tab' => 'help')),
             'help_label'     => __('帮助', 'wpcomments'),
