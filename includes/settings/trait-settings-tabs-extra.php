@@ -117,8 +117,8 @@ trait WPComments_Settings_Tabs_Extra_Trait
                 \Wenpai_Admin_UI::row(
                     array(
                         'icon'         => 'plug',
-                        'title'        => __('套件白标隐藏与全站评论健康统一诊断', 'wpcomments'),
-                        'tip'          => __('启用文派叶子后隐藏官方外链、收纳至统一文派菜单并将评论拦截与举报摘要并入全站诊断；本地评论增强、私密评论、举报与常用回复始终免费。', 'wpcomments'),
+                        'title'        => __('套件白标与诊断汇总', 'wpcomments'),
+                        'tip'          => __('隐藏官方外链、收纳至统一文派菜单，并将评论拦截与举报状态汇总至全站诊断。', 'wpcomments'),
                         'class'        => $wpcy_active ? '' : 'is-disabled',
                         'attrs'        => array(
                             'data-wenpai-requires-plugin' => 'wp-china-yes',
@@ -137,7 +137,11 @@ trait WPComments_Settings_Tabs_Extra_Trait
                 \Wenpai_Admin_UI::unlock_gate(
                     array(
                         'requires_plugin' => 'wp-china-yes',
-                        'feature_desc'    => __('启用文派叶子后统一隐藏官方外链并汇总全站评论拦截与举报健康摘要；本地评论增强、私密评论、举报与常用回复始终免费。', 'wpcomments'),
+                        'active'          => $wpcy_active,
+                        'feature_desc'    => $wpcy_active
+                            ? __('已联动文派叶子，白标与诊断同步已就绪。', 'wpcomments')
+                            : __('启用文派叶子，隐藏官方链并汇总评论状态。', 'wpcomments'),
+                        'manage_label'    => __('打开设置', 'wpcomments'),
                         'inline'          => true,
                         'whitelabel'      => $whitelabel,
                     )
@@ -146,8 +150,8 @@ trait WPComments_Settings_Tabs_Extra_Trait
                 \Wenpai_Admin_UI::row(
                     array(
                         'icon'         => 'sparkle',
-                        'title'        => __('AI 智能垃圾评论复核与常用回复草稿辅助', 'wpcomments'),
-                        'tip'          => __('启用文派心思后复用站内统一 AI 通道（兼容 WordPress 7.0+ AI Client），自动复核疑似垃圾评论并辅助生成常用回复草稿。', 'wpcomments'),
+                        'title'        => __('AI 垃圾评论复核与回复草稿', 'wpcomments'),
+                        'tip'          => __('复用站内统一模型路由，自动复核疑似垃圾评论并辅助生成常用回复草稿。', 'wpcomments'),
                         'class'        => $wpmind_active ? '' : 'is-disabled',
                         'attrs'        => array(
                             'data-wenpai-requires-plugin' => 'wpmind',
@@ -166,7 +170,11 @@ trait WPComments_Settings_Tabs_Extra_Trait
                 \Wenpai_Admin_UI::unlock_gate(
                     array(
                         'requires_plugin' => 'wpmind',
-                        'feature_desc'    => __('启用文派心思后复用统一多模型路由，执行垃圾评论语义复核与常用回复草稿辅助。', 'wpcomments'),
+                        'active'          => $wpmind_active,
+                        'feature_desc'    => $wpmind_active
+                            ? __('已联动文派心思统一模型路由。', 'wpcomments')
+                            : __('启用文派心思，复用模型路由执行语义复核。', 'wpcomments'),
+                        'manage_label'    => __('打开设置', 'wpcomments'),
                         'inline'          => true,
                         'whitelabel'      => $whitelabel,
                     )
