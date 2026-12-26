@@ -254,7 +254,7 @@ ob_start();
 $tab_ref->invoke($settings, 'help');
 $help_html = (string) ob_get_clean();
 $assert(false !== strpos($help_html, 'data-wenpai-telemetry-card="1"'), 'Help tab renders D-54 telemetry card');
-$assert(false !== strpos($help_html, 'data-wenpai-telemetry-toggle="1"') && false !== strpos($help_html, 'updates.wenpai.net'), 'Help tab renders telemetry toggle referencing updates.wenpai.net');
+$assert(false !== strpos($help_html, 'data-wenpai-telemetry-toggle="1"') && false === strpos($help_html, 'updates.wenpai.net'), 'Help tab renders telemetry toggle without leaking updates.wenpai.net');
 $assert(false === strpos($help_html, 'checked="checked"'), 'Help tab telemetry toggle is unchecked by default');
 
 $wl_cb = static function ($d) {

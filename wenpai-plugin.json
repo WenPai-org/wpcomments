@@ -21,7 +21,8 @@
   "affiliated_plugins": [
     "wp-china-yes",
     "wpavatar",
-    "wpcaptcha"
+    "wpcaptcha",
+    "wpmind"
   ],
   "include_paths": [
     "wpcomments.php",
