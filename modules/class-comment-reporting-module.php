@@ -78,20 +78,32 @@ class Comment_Reporting_Module implements WPComments_Module_Interface {
         }
         
         $user_ip = $this->get_user_ip_hash();
-        
-        if ($this->has_user_reported($comment_id, $user_ip)) {
-            wp_send_json_error(__('您已经举报过这条评论', 'wpcomments'));
-        }
-
-        if ($this->has_recent_report($user_ip)) {
+        $lock_key = 'report_lock_' . $user_ip;
+        if (!$this->acquire_report_lock($lock_key, 5)) {
             wp_send_json_error(__('举报过于频繁，请稍后再试', 'wpcomments'), 429);
         }
-        
-        if (!$this->save_report($comment_id, $user_ip, $reason)) {
-            wp_send_json_error(__('举报保存失败，请稍后再试', 'wpcomments'), 500);
+
+        try {
+            if ($this->has_user_reported($comment_id, $user_ip)) {
+                wp_send_json_error(__('您已经举报过这条评论', 'wpcomments'));
+            }
+
+            if ($this->has_recent_report($user_ip)) {
+                wp_send_json_error(__('举报过于频繁，请稍后再试', 'wpcomments'), 429);
+            }
+
+            $save_status = $this->save_report($comment_id, $user_ip, $reason);
+            if ('duplicate' === $save_status) {
+                wp_send_json_error(__('您已经举报过这条评论', 'wpcomments'));
+            }
+            if ('saved' !== $save_status) {
+                wp_send_json_error(__('举报保存失败，请稍后再试', 'wpcomments'), 500);
+            }
+
+            wp_send_json_success(__('举报已提交，感谢您的反馈', 'wpcomments'));
+        } finally {
+            $this->release_report_lock($lock_key);
         }
-        
-        wp_send_json_success(__('举报已提交，感谢您的反馈', 'wpcomments'));
     }
     
     public function add_report_link($content, $comment) {
@@ -230,29 +242,45 @@ class Comment_Reporting_Module implements WPComments_Module_Interface {
         return $count > 0;
     }
     
-    private function save_report($comment_id, $user_ip_hash, $reason) {
-        global $wpdb;
-        $table_name = reports_table_name();
-        
-        $now = current_time('mysql', true);
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- custom-table write through wpdb::insert; writes are not cached.
-        $saved = false !== $wpdb->insert(
-            $table_name,
-            array(
-                'comment_id' => $comment_id,
-                'user_id' => get_current_user_id(),
-                'user_ip' => $user_ip_hash,
-                'user_ip_hash' => $user_ip_hash,
-                'reason' => $reason,
-                'report_time' => $now,
-                'report_date' => $now,
-            ),
-            array('%d', '%d', '%s', '%s', '%s', '%s', '%s')
-        );
-        if ($saved) {
-            wp_cache_delete('admin_reports', 'wpcomments');
+    private function acquire_report_lock(string $lock_key, int $ttl): bool {
+        if (function_exists('wp_cache_add')) {
+            return (bool) wp_cache_add($lock_key, 1, 'wpcomments', $ttl);
         }
-        return $saved;
+        return true;
+    }
+
+    private function release_report_lock(string $lock_key): void {
+        if (function_exists('wp_cache_delete')) {
+            wp_cache_delete($lock_key, 'wpcomments');
+        }
+    }
+
+    private function save_report($comment_id, $user_ip_hash, $reason): string {
+        global $wpdb;
+        $quoted_table = reports_table_name(true);
+
+        $now = current_time('mysql', true);
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- atomic INSERT IGNORE enforces UNIQUE KEY (comment_id, user_ip_hash).
+        $affected = $wpdb->query(
+            $wpdb->prepare(
+                "INSERT IGNORE INTO {$quoted_table} (comment_id, user_id, user_ip, user_ip_hash, reason, report_time, report_date) VALUES (%d, %d, %s, %s, %s, %s, %s)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- validated identifier.
+                (int) $comment_id,
+                (int) get_current_user_id(),
+                (string) $user_ip_hash,
+                (string) $user_ip_hash,
+                (string) $reason,
+                (string) $now,
+                (string) $now
+            )
+        );
+        if (false === $affected) {
+            return 'error';
+        }
+        if (0 === (int) $affected) {
+            return 'duplicate';
+        }
+        wp_cache_delete('admin_reports', 'wpcomments');
+        return 'saved';
     }
 
     private function has_recent_report($user_ip_hash) {

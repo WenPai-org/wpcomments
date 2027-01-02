@@ -22,7 +22,7 @@ class WPCommentsRepliesModal {
                 <div class="wpcomments-modal-backdrop"></div>
                 <div class="wpcomments-modal-content">
                     <div class="wpcomments-modal-header">
-                        <h3>${wpcommentsReplies.i18n.btn}</h3>
+                        <h3>${this.escapeHtml(wpcommentsReplies.i18n.btn)}</h3>
                         <button type="button" class="wpcomments-modal-close" aria-label="关闭">
                             <span class="dashicons dashicons-no-alt"></span>
                         </button>
@@ -36,9 +36,9 @@ class WPCommentsRepliesModal {
                                 ${this.renderRepliesList()}
                             </div>
                             <div class="wpcomments-no-results" style="display: none;">
-                                <p>${wpcommentsReplies.i18n.noItem}</p>
-                                <a href="${wpcommentsReplies.i18n.optionsUrl}" target="_blank" rel="noopener noreferrer">
-                                    ${wpcommentsReplies.i18n.pleaseAdd} ${wpcommentsReplies.i18n.here}
+                                <p>${this.escapeHtml(wpcommentsReplies.i18n.noItem)}</p>
+                                <a href="${this.escapeHtml(wpcommentsReplies.i18n.optionsUrl)}" target="_blank" rel="noopener noreferrer">
+                                    ${this.escapeHtml(wpcommentsReplies.i18n.pleaseAdd)} ${this.escapeHtml(wpcommentsReplies.i18n.here)}
                                 </a>
                             </div>
                         </div>
@@ -49,10 +49,10 @@ class WPCommentsRepliesModal {
                     </div>
                     <div class="wpcomments-modal-footer">
                         <button type="button" class="button button-secondary wpcomments-cancel">
-                            ${wpcommentsReplies.i18n.cancel}
+                            ${this.escapeHtml(wpcommentsReplies.i18n.cancel)}
                         </button>
                         <button type="button" class="button button-primary wpcomments-insert" disabled>
-                            ${wpcommentsReplies.i18n.insert}
+                            ${this.escapeHtml(wpcommentsReplies.i18n.insert)}
                         </button>
                     </div>
                 </div>
@@ -73,9 +73,9 @@ class WPCommentsRepliesModal {
     return this.filteredReplies
       .map(
         (reply, index) => `
-            <div class="wpcomments-reply-item" data-index="${index}" data-content="${this.escapeHtml(reply.content)}">
+            <div class="wpcomments-reply-item" data-index="${index}">
                 <div class="wpcomments-reply-title">${this.escapeHtml(reply.title)}</div>
-                <div class="wpcomments-reply-preview">${this.truncateText(reply.content, 100)}</div>
+                <div class="wpcomments-reply-preview">${this.escapeHtml(this.truncateText(reply.content, 100))}</div>
             </div>
         `,
       )
@@ -143,6 +143,17 @@ class WPCommentsRepliesModal {
     this.clearSearch();
   }
 
+  getReplyContent(replyItem) {
+    if (!replyItem || !replyItem.dataset) {
+      return "";
+    }
+    const index = parseInt(replyItem.dataset.index, 10);
+    if (Number.isNaN(index) || !this.filteredReplies[index]) {
+      return "";
+    }
+    return String(this.filteredReplies[index].content || "");
+  }
+
   selectReply(replyItem) {
     this.repliesList
       .querySelectorAll(".wpcomments-reply-item")
@@ -156,7 +167,7 @@ class WPCommentsRepliesModal {
     const insertBtn = this.modal.querySelector(".wpcomments-insert");
     insertBtn.disabled = false;
 
-    this.showPreview(replyItem.dataset.content);
+    this.showPreview(this.getReplyContent(replyItem));
   }
 
   showPreview(content) {
@@ -167,7 +178,7 @@ class WPCommentsRepliesModal {
       ".wpcomments-preview-content",
     );
 
-    previewContent.innerHTML = content;
+    previewContent.textContent = content == null ? "" : String(content);
     previewContainer.style.display = "block";
   }
 
@@ -180,7 +191,7 @@ class WPCommentsRepliesModal {
 
   insertReply() {
     if (this.selectedReply) {
-      const content = this.selectedReply.dataset.content;
+      const content = this.getReplyContent(this.selectedReply);
       if (typeof QTags !== "undefined") {
         QTags.insertContent(content);
       }
@@ -273,13 +284,16 @@ class WPCommentsRepliesModal {
   }
 
   escapeHtml(text) {
-    const div = document.createElement("div");
-    div.textContent = text;
-    return div.innerHTML;
+    return String(text == null ? "" : text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   truncateText(text, maxLength) {
-    const stripped = text.replace(/<[^>]*>/g, "");
+    const stripped = String(text == null ? "" : text).replace(/<[^>]*>/g, "");
     if (stripped.length <= maxLength) {
       return stripped;
     }

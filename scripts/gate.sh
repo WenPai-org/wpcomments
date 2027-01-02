@@ -26,6 +26,7 @@ run_test() {
 run_package() {
   local tmp_cand="${TMPDIR:-/tmp}/wpcomments-cand-$$.zip"
   trap 'rm -f "$tmp_cand" "$tmp_cand.sha256"' RETURN
+  python3 scripts/build-candidate.py --check
   python3 scripts/build-candidate.py --output "$tmp_cand"
   unzip -tq "$tmp_cand"
   echo "PACKAGE PASS"

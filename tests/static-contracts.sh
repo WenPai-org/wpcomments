@@ -54,5 +54,6 @@ php tests/unit-admin-ui-and-hooks.php >/dev/null
 php tests/unit-w2-16-release-hygiene.php >/dev/null
 php tests/unit-golden-template-v0162.php
 php tests/unit-p0-mysql8-sqlite-schema-a11y.php
+php tests/unit-release-audit-20270102.php
 
 printf 'PASS: static contracts\n'
