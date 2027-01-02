@@ -26,7 +26,7 @@ if (!defined("WPINC")) {
 }
 
 define("WPCOMMENTS_VERSION", "2.0.1");
-define("WPCOMMENTS_DB_VERSION", "3");
+define("WPCOMMENTS_DB_VERSION", "4");
 define("WPCOMMENTS_PLUGIN_FILE", __FILE__);
 define("WPCOMMENTS_URL", plugin_dir_url(__FILE__));
 define("WPCOMMENTS_PATH", plugin_dir_path(__FILE__));
@@ -46,19 +46,10 @@ add_action("wpcomments_reinit_features", __NAMESPACE__ . '\reinit_features');
 add_filter('comment_form_submit_field', __NAMESPACE__ . '\add_comment_context_nonce', 5);
 add_filter('preprocess_comment', __NAMESPACE__ . '\validate_comment_context_request', 1);
 
-register_activation_hook(
-    WPCOMMENTS_PLUGIN_FILE,
-    __NAMESPACE__ . "\activate_wpcomments",
-);
-register_deactivation_hook(
-    WPCOMMENTS_PLUGIN_FILE,
-    __NAMESPACE__ . "\deactivate_wpcomments",
-);
+register_activation_hook(WPCOMMENTS_PLUGIN_FILE, __NAMESPACE__ . "\activate_wpcomments");
+register_deactivation_hook(WPCOMMENTS_PLUGIN_FILE, __NAMESPACE__ . "\deactivate_wpcomments");
 add_action("wp_initialize_site", __NAMESPACE__ . "\initialize_new_site", 20, 1);
-add_action(
-    "wpcomments_cleanup_reports",
-    __NAMESPACE__ . "\cleanup_old_reports",
-);
+add_action("wpcomments_cleanup_reports", __NAMESPACE__ . "\cleanup_old_reports");
 
 require_once WPCOMMENTS_PATH . "includes/class-wpcomments-bootstrap.php";
 require_once WPCOMMENTS_PATH . "includes/class-wpcomments-abilities.php";
@@ -139,19 +130,11 @@ function load_textdomain(): void
  */
 function add_comment_context_nonce(string $submit_field): string
 {
-    return wp_nonce_field(
-        'wpcomments_comment_context',
-        'wpcomments_comment_nonce',
-        true,
-        false
-    ) . $submit_field;
+    return wp_nonce_field('wpcomments_comment_context', 'wpcomments_comment_nonce', true, false) . $submit_field;
 }
 
 /**
  * Read a scalar POST value without exposing an unsanitized superglobal to callers.
- *
- * @param string $key Request field name.
- * @return string
  */
 function comment_request_value(string $key): string
 {
@@ -161,16 +144,11 @@ function comment_request_value(string $key): string
 
 /**
  * Verify the public-comment nonce before persisting WPComments-specific data.
- *
- * @return bool
  */
 function verify_comment_context_nonce(): bool
 {
     $nonce = comment_request_value('wpcomments_comment_nonce');
-    return '' !== $nonce && (bool) wp_verify_nonce(
-        sanitize_text_field($nonce),
-        'wpcomments_comment_context'
-    );
+    return '' !== $nonce && (bool) wp_verify_nonce(sanitize_text_field($nonce), 'wpcomments_comment_context');
 }
 
 /**
@@ -185,13 +163,8 @@ function validate_comment_context_request(array $commentdata): array
         || '' !== comment_request_value('wpcomments_subscribe_to_comment')
         || '' !== comment_request_value('wpcomments_gdpr');
     if ($has_plugin_field && !verify_comment_context_nonce()) {
-        wp_die(
-            esc_html__('Security check failed.', 'wpcomments'),
-            '',
-            array('response' => 403)
-        );
+        wp_die(esc_html__('Security check failed.', 'wpcomments'), '', array('response' => 403));
     }
-
     return $commentdata;
 }
 
@@ -201,17 +174,11 @@ function validate_comment_context_request(array $commentdata): array
 function register_general_settings_field(): void
 {
     \register_setting("general", "wpcomments_disable_comments", [
-        "type" => "boolean",
+        "type"              => "boolean",
         "sanitize_callback" => "boolval",
-        "default" => false,
+        "default"           => false,
     ]);
-
-    \add_settings_field(
-        "wpcomments-disable-comments",
-        __("禁用评论", "wpcomments"),
-        __NAMESPACE__ . '\render_general_settings_field',
-        "general",
-    );
+    \add_settings_field("wpcomments-disable-comments", __("禁用评论", "wpcomments"), __NAMESPACE__ . '\render_general_settings_field', "general");
 }
 
 /**
@@ -220,48 +187,28 @@ function register_general_settings_field(): void
 function render_general_settings_field(): void
 {
     $network_disabled = false;
-    $disabled_attr = "";
-    $description = __(
-        "启用后将完全禁用WordPress的评论系统，包括前台显示和后台管理。",
-        "wpcomments",
-    );
+    $disabled_attr    = "";
+    $description      = __("启用后将完全禁用WordPress的评论系统，包括前台显示和后台管理。", "wpcomments");
 
     if (\is_multisite()) {
-        $network_disabled = \get_site_option(
-            "wpcomments_disable_comments",
-            false,
-        );
+        $network_disabled = \get_site_option("wpcomments_disable_comments", false);
         if ($network_disabled) {
             $disabled_attr = 'disabled="disabled"';
-            $description = __(
-                "评论功能已在网络级别被禁用，无法在此站点单独启用。",
-                "wpcomments",
-            );
+            $description   = __("评论功能已在网络级别被禁用，无法在此站点单独启用。", "wpcomments");
         }
     }
 
-    $value = \get_option("wpcomments_disable_comments", false);
-    if ($network_disabled) {
-        $value = true;
-    }
+    $value = $network_disabled ? true : \get_option("wpcomments_disable_comments", false);
     ?>
     <fieldset>
-        <legend class="screen-reader-text">
-            <span><?php echo esc_html__("禁用评论", "wpcomments"); ?></span>
-        </legend>
+        <legend class="screen-reader-text"><span><?php echo esc_html__("禁用评论", "wpcomments"); ?></span></legend>
         <label for="wpcomments_disable_comments">
-            <input <?php checked(
-                true,
-                $value,
-            ); ?> name="wpcomments_disable_comments" type="checkbox" id="wpcomments_disable_comments" value="1" <?php echo esc_attr($disabled_attr); ?>>
+            <input <?php checked(true, $value); ?> name="wpcomments_disable_comments" type="checkbox" id="wpcomments_disable_comments" value="1" <?php echo esc_attr($disabled_attr); ?>>
             <?php echo esc_html__("完全禁用此站点的评论功能", "wpcomments"); ?>
         </label>
         <p class="description"><?php echo esc_html($description); ?></p>
-        <?php if ($network_disabled): ?>
-        <p class="description"><?php echo esc_html__(
-            "此设置由网络管理员控制。",
-            "wpcomments",
-        ); ?></p>
+        <?php if ($network_disabled) : ?>
+        <p class="description"><?php echo esc_html__("此设置由网络管理员控制。", "wpcomments"); ?></p>
         <?php endif; ?>
     </fieldset>
     <?php
@@ -282,7 +229,7 @@ function reinit_features(): void
 function activate_wpcomments($network_wide): void
 {
     if (is_multisite() && $network_wide) {
-        $sites = get_sites(["fields" => "ids"]);
+        $sites = get_sites(["fields" => "ids", "number" => 0]);
         foreach ($sites as $site_id) {
             switch_to_blog((int) $site_id);
             wpcomments_create_reports_table();
@@ -325,6 +272,34 @@ function wpcomments_create_reports_table(): bool
     $table_name = reports_table_name();
     $quoted_table_name = reports_table_name(true);
     $charset_collate = $wpdb->get_charset_collate();
+    $is_sqlite = defined("SQLITE_DB_DROPIN_VERSION");
+
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQLite-compatible table existence probe must be live.
+    $table_exists_before = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $wpdb->esc_like($table_name))) === $table_name;
+
+    if ($table_exists_before && (int) get_option("wpcomments_db_version", 0) < 4) {
+        // Deduplicate any legacy duplicate (comment_id, user_ip_hash) rows before adding UNIQUE KEY.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- one-time upgrade dedup before UNIQUE index creation.
+        $wpdb->query(
+            "DELETE FROM {$quoted_table_name} WHERE id NOT IN (SELECT keep_id FROM (SELECT MIN(id) AS keep_id FROM {$quoted_table_name} GROUP BY comment_id, user_ip_hash) AS keep_rows)" // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- validated identifier.
+        );
+        if (!$is_sqlite) {
+            // Drop legacy non-unique comment_ip index via information_schema so dbDelta can create UNIQUE KEY comment_ip cleanly.
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- live metadata check during DB v4 migration.
+            $non_unique_index = (int) $wpdb->get_var(
+                $wpdb->prepare(
+                    "SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s AND INDEX_NAME = %s AND NON_UNIQUE = 1",
+                    $table_name,
+                    "comment_ip"
+                )
+            );
+            if ($non_unique_index > 0) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- validated identifier; upgrading index to UNIQUE.
+                $wpdb->query("ALTER TABLE {$quoted_table_name} DROP INDEX comment_ip");
+            }
+        }
+    }
+
     // dbDelta() requires the canonical "CREATE TABLE table" form to alter legacy schemas.
     $sql = "CREATE TABLE {$table_name} (
         id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -340,7 +315,7 @@ function wpcomments_create_reports_table(): bool
         KEY user_id (user_id),
         KEY user_ip_hash (user_ip_hash),
         KEY report_date (report_date),
-        KEY comment_ip (comment_id, user_ip_hash),
+        UNIQUE KEY comment_ip (comment_id, user_ip_hash),
         KEY ip_date (user_ip_hash, report_date)
     ) {$charset_collate};";
     if (!function_exists("dbDelta")) {
@@ -348,9 +323,12 @@ function wpcomments_create_reports_table(): bool
     }
     dbDelta($sql);
 
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQLite-compatible table existence probe must be live.
-    $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $wpdb->esc_like($table_name))) === $table_name;
-    $is_sqlite = defined("SQLITE_DB_DROPIN_VERSION");
+    if ($table_exists_before) {
+        $table_exists = true;
+    } else {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQLite-compatible table existence probe must be live.
+        $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $wpdb->esc_like($table_name))) === $table_name;
+    }
     $columns = [];
     $indexes = [];
     if ($table_exists && !$is_sqlite) {
@@ -449,11 +427,7 @@ function deactivate_wpcomments($network_wide): void
 function wpcomments_schedule_cleanup(): void
 {
     if (!wp_next_scheduled("wpcomments_cleanup_reports")) {
-        wp_schedule_event(
-            time() + DAY_IN_SECONDS,
-            "daily",
-            "wpcomments_cleanup_reports",
-        );
+        wp_schedule_event(time() + DAY_IN_SECONDS, "daily", "wpcomments_cleanup_reports");
     }
 }
 
@@ -463,24 +437,14 @@ function wpcomments_schedule_cleanup(): void
 function cleanup_old_reports(): void
 {
     global $wpdb;
-    $table_name = reports_table_name(true);
-    $days = (int) (\class_exists("WPComments\\WPComments_Network_Settings")
-        ? \WPComments\WPComments_Network_Settings::get_effective_setting(
-            "wpcomments_report_retention_days",
-            \apply_filters("wpcomments_report_retention_days", 90),
-        )
-        : \get_option(
-            "wpcomments_report_retention_days",
-            \apply_filters("wpcomments_report_retention_days", 90),
-        ));
-    $days = max(1, min(3650, $days));
+    $table_name   = reports_table_name(true);
+    $default_days = \apply_filters("wpcomments_report_retention_days", 90);
+    $days         = (int) (\class_exists("WPComments\\WPComments_Network_Settings")
+        ? \WPComments\WPComments_Network_Settings::get_effective_setting("wpcomments_report_retention_days", $default_days)
+        : \get_option("wpcomments_report_retention_days", $default_days));
+    $days   = max(1, min(3650, $days));
     $cutoff = gmdate("Y-m-d H:i:s", time() - $days * DAY_IN_SECONDS);
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- scheduled custom-table write; writes are not cached.
-    $wpdb->query(
-        $wpdb->prepare(
-            "DELETE FROM {$table_name} WHERE report_date < %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table identifier is validated.
-            $cutoff,
-        ),
-    );
+    $wpdb->query($wpdb->prepare("DELETE FROM {$table_name} WHERE report_date < %s", $cutoff)); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table identifier is validated.
     wp_cache_delete('admin_reports', 'wpcomments');
 }

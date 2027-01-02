@@ -12,7 +12,7 @@ jobs:
     with:
       runs_on: ubuntu-latest
       plugin_slug: wpcomments
-      include_paths: "assets build includes languages modules src templates wpcomments.php uninstall.php readme.txt license.txt"
+      include_paths: "assets build includes languages lib modules templates wpcomments.php uninstall.php readme.txt license.txt"
       publish_package: true
     secrets:
       RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
